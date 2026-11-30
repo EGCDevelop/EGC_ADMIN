@@ -5,6 +5,7 @@ import {
   onLoadingOrderSlice,
   onResetSave,
   onSetDataListOrderSlice,
+  onSetSummaryDataListOrderSlice,
   onSetOrderCreated,
 } from "../store/orderSlice";
 import Config from "../utils/Config";
@@ -16,6 +17,7 @@ export const useOrderStore = () => {
   const {
     isLoadingOrderSlice,
     dataListOrderSlice,
+    dataSummaryListOrderSlice,
     orderCreated,
     errorMessageOrderSlice,
   } = useSelector((state: RootState) => state.order);
@@ -92,16 +94,59 @@ export const useOrderStore = () => {
     }
   };
 
+  const GetOrderSummary = async (
+    memberId: number,
+    financialState: number,
+    deliveryState: number,
+  ) => {
+    dispatch(onLoadingOrderSlice());
+
+    try {
+      const queryParams = new URLSearchParams();
+      queryParams.append("memberId", memberId.toString());
+      queryParams.append("financialState", financialState.toString());
+      queryParams.append("deliveryState", deliveryState.toString());
+
+      const response = await fetch(
+        `${apiUrl}/Order/get_order_summary?${queryParams.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        dispatch(
+          onErrorOrderSlice(
+            data.message ||
+              `Error al obtener pedidos para el usuario ${memberId}`,
+          ),
+        );
+        return;
+      }
+
+      dispatch(onSetSummaryDataListOrderSlice(data));
+    } catch (error) {
+      dispatch(onErrorOrderSlice((error as Error).message));
+    }
+  };
+
   const ResetSave = () => dispatch(onResetSave());
 
   return {
     isLoadingOrderSlice,
     dataListOrderSlice,
+    dataSummaryListOrderSlice,
     orderCreated,
     errorMessageOrderSlice,
 
     GetOrderByFilters,
     SaveOrder,
     ResetSave,
+    GetOrderSummary,
   };
 };

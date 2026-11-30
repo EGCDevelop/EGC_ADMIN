@@ -19,6 +19,8 @@ import ClosetDTO from "../../interfaces/DTOs/ClosetDTO.types";
 import { useAuthStore } from "../../hooks/useAuthStore";
 import UniformOrderDetails from "../../interfaces/uniform/UniformOrderDetails.types";
 import SaveOrdenDTO from "../../interfaces/DTOs/SaveOrdenDTO.types";
+import OrderSummary from "../../interfaces/DTOs/OrderSummary";
+import DateUtils from "../../utils/dateUtils";
 
 interface DataSearch {
   orderPaymentState: number;
@@ -32,10 +34,10 @@ export const UniformOrdersPage = () => {
 
   const {
     isLoadingOrderSlice,
-    dataListOrderSlice,
+    dataSummaryListOrderSlice,
     orderCreated,
     errorMessageOrderSlice,
-    GetOrderByFilters,
+    GetOrderSummary,
     SaveOrder,
     ResetSave,
   } = useOrderStore();
@@ -52,11 +54,21 @@ export const UniformOrdersPage = () => {
     orderDeliveryState: 0,
   });
 
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [alert, setAlert] = useState<ErrorData | null>();
   const [showNewOrderForm, setShowNewOrderForm] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<ClosetDTO[]>([]);
-  const [cancelId, setCancelId] = useState<string | null>(null);
-  const [cancelReason, setCancelReason] = useState("");
+
+  const pageSize = 8;
+  const totalPage: number =
+    dataSummaryListOrderSlice !== null && dataSummaryListOrderSlice
+      ? Math.ceil(dataSummaryListOrderSlice!.data.length / pageSize)
+      : 0;
+
+  const paginatedData = dataSummaryListOrderSlice?.data.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
 
   const openNewOrder = () => {
     setSelectedItemIds([]);
@@ -110,14 +122,8 @@ export const UniformOrdersPage = () => {
     setShowNewOrderForm(false);
   };
 
-  const confirmCancel = () => {
-    if (!cancelId || !cancelReason.trim()) return;
-    setCancelId(null);
-    setCancelReason("");
-  };
-
   useEffect(() => {
-    GetOrderByFilters(
+    GetOrderSummary(
       Number(userId),
       formData.orderPaymentState,
       formData.orderDeliveryState,
@@ -125,11 +131,13 @@ export const UniformOrdersPage = () => {
   }, [formData.orderPaymentState, formData.orderDeliveryState, orderCreated]);
 
   useEffect(() => {
-    if (dataListOrderSlice?.member) {
-      const squad = getSquadId(dataListOrderSlice?.member.intescIdEscuadra);
-      GetClosetDto(Number(squad), dataListOrderSlice.member.escNombre);
+    if (dataSummaryListOrderSlice?.member) {
+      const squad = getSquadId(
+        dataSummaryListOrderSlice?.member.intescIdEscuadra,
+      );
+      GetClosetDto(Number(squad), dataSummaryListOrderSlice.member.escNombre);
     }
-  }, [dataListOrderSlice]);
+  }, [dataSummaryListOrderSlice]);
 
   useEffect(() => {
     if (errorMessageOrderSlice) {
@@ -183,8 +191,8 @@ export const UniformOrdersPage = () => {
         <p className={styles.modalText}>
           Se creará un pedido independiente para{" "}
           <b>
-            {dataListOrderSlice?.member.intNombres}{" "}
-            {dataListOrderSlice?.member.intApellidos}.
+            {dataSummaryListOrderSlice?.member.intNombres}{" "}
+            {dataSummaryListOrderSlice?.member.intApellidos}.
           </b>
         </p>
         <div className={styles.checklist}>
@@ -230,8 +238,8 @@ export const UniformOrdersPage = () => {
             </p>
             <div className={styles.memberBox}>
               <strong>
-                {dataListOrderSlice?.member.intNombres}{" "}
-                {dataListOrderSlice?.member.intApellidos}
+                {dataSummaryListOrderSlice?.member.intNombres}{" "}
+                {dataSummaryListOrderSlice?.member.intApellidos}
               </strong>
             </div>
           </div>
@@ -269,8 +277,8 @@ export const UniformOrdersPage = () => {
         </section>
 
         <section className={styles.orders}>
-          {dataListOrderSlice !== null && dataListOrderSlice?.data.length ? (
-            dataListOrderSlice?.data.map((item: UniformOrder) => {
+          {paginatedData !== null && paginatedData?.length ? (
+            paginatedData.map((item: OrderSummary) => {
               return (
                 <article key={item.id} className={styles.card}>
                   <div className={styles.cardTop}>
@@ -278,22 +286,20 @@ export const UniformOrdersPage = () => {
                       <div className={styles.cardTitleRow}>
                         <h2 className={styles.cardTitle}>Pedido {item.id}</h2>
                         <span
-                        //className={`${styles.pill} ${cancelled ? styles.pillCancelled : styles.pillNeutral}`}
+                          className={`${styles.pill} ${item.estadoFinanciero === 3 ? styles.pillCancelled : styles.pillNeutral}`}
                         >
-                          {/* {order.status} */}
-                          Estado
+                          {item.nombreEstadoFinanciero}
                         </span>
                       </div>
                       <p className={styles.cardText}>
-                        {/* {order.date} · {order.description} */}
-                        Fecha y descripcion
+                        Creado: {DateUtils.formatDate(item.fechaCreacion)}
                       </p>
                     </div>
                     <div className={styles.cardActions}>
                       <button
                         type="button"
                         className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
-                        //onClick={() => navigate(`/paymentControl/${order.id}`)}
+                        onClick={() => navigate(`/paymentControl/${item.id}`)}
                       >
                         Ver pedido
                       </button>
@@ -313,36 +319,35 @@ export const UniformOrdersPage = () => {
                     <div>
                       <p className={styles.summaryLabel}>Total</p>
                       <p className={styles.summaryValue}>
-                        {PaymentUtils.getMoney(item.grandTotal)}
+                        {PaymentUtils.getMoney(item.granTotal)}
                       </p>
                     </div>
                     <div>
                       <p className={styles.summaryLabel}>Pagado</p>
                       <p className={styles.summaryValue}>
-                        {PaymentUtils.getMoney(item.amountPaid)}
+                        {PaymentUtils.getMoney(item.montoAbonado)}
                       </p>
                     </div>
                     <div>
                       <p className={styles.summaryLabel}>Saldo</p>
                       <p className={styles.summaryValue}>
-                        {PaymentUtils.getMoney(item.amountPending)}
+                        {PaymentUtils.getMoney(item.montoPendiente)}
                       </p>
                     </div>
                     <div>
                       <p className={styles.summaryLabel}>Implementos</p>
-                      {/* <p className={styles.summaryValue}>{summary.requested}</p> */}
+                      <p className={styles.summaryValue}>{item.implementos}</p>
                     </div>
                     <div>
                       <p className={styles.summaryLabel}>Entrega</p>
                       <p className={styles.summaryValue}>
-                        {/* {summary.delivered}/{summary.requested} · {summary.delivery} */}
+                        {item.nombreEstadoEntrega}
                       </p>
                     </div>
                   </div>
 
                   <div className={styles.tags}>
-                    {/* <span className={styles.tag}>Pago: {summary.payment}</span>
-                <span className={styles.tag}>ID: {order.id}</span> */}
+                    <span className={styles.tag}>Pagos: {item.pagos}</span>
                   </div>
                 </article>
               );
@@ -356,59 +361,25 @@ export const UniformOrdersPage = () => {
 
         <footer className={styles.pagination}>
           <span className={styles.paginationText}>
-            {/* Página {currentPage} de {totalPages} */}
-            Página 1 de 1
+            Página {currentPage} de {totalPage}
           </span>
           <div className={styles.paginationActions}>
             <button
               type="button"
               className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
+              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
             >
               Anterior
             </button>
             <button
               type="button"
               className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
+              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPage))}
             >
               Siguiente
             </button>
           </div>
         </footer>
-
-        {/* Modal: cancelar pedido */}
-        {/* {cancelId && (
-        <div className={styles.overlay}>
-          <div className={styles.modal}>
-            <h2 className={styles.modalTitle}>Cancelar pedido</h2>
-            <p className={styles.modalText}>
-              El historial de pagos y entregas se conservará.
-            </p>
-            <input
-              className={`${styles.input} ${styles.inputSpaced}`}
-              placeholder="Motivo obligatorio"
-              value={cancelReason}
-              onChange={(event) => setCancelReason(event.target.value)}
-            />
-            <div className={styles.modalActions}>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.buttonOutline}`}
-                onClick={() => setCancelId(null)}
-              >
-                Volver
-              </button>
-              <button
-                type="button"
-                className={`${styles.button} ${styles.buttonDanger}`}
-                disabled={!cancelReason.trim()}
-                onClick={confirmCancel}
-              >
-                Confirmar cancelación
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
       </main>
     </>
   );

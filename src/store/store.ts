@@ -7,6 +7,7 @@ import { connectionsSlice } from "./connectionsSlice";
 import { uniformSlice } from "./uniformSlice";
 import { orderSlice } from "./orderSlice";
 import { closetSlice } from "./closetSlice";
+import { paymentSlice } from "./paymentSlice";
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     uniform: uniformSlice.reducer,
     order: orderSlice.reducer,
     closet: closetSlice.reducer,
+    payment: paymentSlice.reducer,
   },
 
   middleware: (getDefaultMiddleware) =>
