@@ -1,4 +1,4 @@
-interface PaymentHistoryDTO {
+interface FormPaymentHistoryDTO {
   paymentHistoryId: number; // id
   paidAmount: number; // monto pagado
   paidDate: string; // fecha de pago
@@ -21,7 +21,7 @@ interface PaymentHistoryDTO {
   numberTwoHundredOutputBills: number; // billetes salida Q200
 }
 
-export const INITIAL_FORM: PaymentHistoryDTO = {
+export const INITIAL_FORM: FormPaymentHistoryDTO = {
   paymentHistoryId: 0,
   paidAmount: 0,
   paidDate: "",
@@ -42,4 +42,4 @@ export const INITIAL_FORM: PaymentHistoryDTO = {
   observations: "",
 };
 
-export default PaymentHistoryDTO;
+export default FormPaymentHistoryDTO;

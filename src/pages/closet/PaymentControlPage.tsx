@@ -9,67 +9,28 @@ import {
 } from "react-icons/fa6";
 import { CustomInput } from "../components/CustomInput";
 import { useForm } from "../../hooks/useForm";
-import PaymentHistoryDTO, {
+import FormPaymentHistoryDTO, {
   INITIAL_FORM,
-} from "../../interfaces/DTOs/PaymentHistoryDTO";
+} from "../../interfaces/DTOs/FormPaymentHistoryDTO";
 import { CustomDatePicker } from "../components/CustomDatePicker";
 import { CustomTextarea } from "../components/CustomTextarea";
 import PaymentUtils from "../../utils/paymentUtils";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import PaymentHistory from "../../interfaces/uniform/PaymentHistory.types";
 import PaymentHistoryDetails from "../../interfaces/uniform/PaymentHistoryDetails.types";
 import SavePaymentHistory from "../../interfaces/uniform/SavePaymentHistory.types";
 import { usePaymentStore } from "../../hooks/usePaymentStore";
 import { CustomLoader } from "../components/CustomLoader";
-
-type OrderItem = {
-  id: string;
-  name: string;
-  price: number;
-  delivered: boolean;
-  deliveredAt?: string;
-};
-
-type Payment = {
-  amount: number;
-  date: string;
-  paymentMethod: string;
-  cashReceived: number;
-  change: number;
-  notes: string;
-  receivedDetails: Record<number, number>;
-  changeDetails: Record<number, number>;
-};
-
-const MOCK_ITEMS: OrderItem[] = [
-  {
-    id: "kep",
-    name: "Quepi/Ros",
-    price: 100,
-    delivered: true,
-    deliveredAt: "12/11/2026",
-  },
-  { id: "gue", name: "Guerrera", price: 200, delivered: false },
-  { id: "pan", name: "Pantalón", price: 100, delivered: false },
-];
-
-const MOCK_PAYMENTS: Payment[] = [
-  {
-    amount: 150,
-    date: "2026-11-12",
-    paymentMethod: "Efectivo",
-    cashReceived: 200,
-    change: 50,
-    notes: "",
-    receivedDetails: { 100: 2 },
-    changeDetails: { 50: 1 },
-  },
-];
+import ErrorData from "../../interfaces/ErrorData.types";
+import { CustomAlert } from "../components/CustomAlert";
+import DateUtils from "../../utils/dateUtils";
+import { useAuthStore } from "../../hooks/useAuthStore";
+import UniformOrder from "../../interfaces/uniform/UniformOrder.types";
 
 const BILLS: {
   value: number;
-  inKey: keyof PaymentHistoryDTO;
-  outKey: keyof PaymentHistoryDTO;
+  inKey: keyof FormPaymentHistoryDTO;
+  outKey: keyof FormPaymentHistoryDTO;
 }[] = [
   { value: 1, inKey: "numberOneBills", outKey: "numberOneOutputBills" },
   { value: 5, inKey: "numberFiveBills", outKey: "numberFiveOutputBills" },
@@ -89,34 +50,33 @@ const BILLS: {
 ];
 
 export const PaymentControlPage = () => {
+  const navigation = useNavigate();
   const { orderId } = useParams<{ orderId: string }>();
+  const { user } = useAuthStore();
   const {
     isLoadingPaymentSlice,
     pageSummary,
+    paymentMaded,
     errorMessagePaymentSlice,
     GetPaymentSummary,
+    SavePayment,
+    ResetPaymentStore,
   } = usePaymentStore();
   const { formData, onChange, onCustomChange, onTextAreaChange } =
-    useForm<PaymentHistoryDTO>(INITIAL_FORM);
+    useForm<FormPaymentHistoryDTO>(INITIAL_FORM);
 
-  const [uniformItems, setUniformItems] = useState<OrderItem[]>(MOCK_ITEMS);
-  const [uniformPayments, setUniformPayments] =
-    useState<Payment[]>(MOCK_PAYMENTS);
+  const [alert, setAlert] = useState<ErrorData | null>(null);
+
   const [showPaymentForm, setShowPaymentForm] = useState(false);
-
   const [paymentError, setPaymentError] = useState("");
   const [isGeneratingStatement, setIsGeneratingStatement] = useState(false);
   const [showStatement, setShowStatement] = useState(false);
 
-  const deliveredCount = uniformItems.filter((item) => item.delivered).length;
-  const deliveryStatus =
-    deliveredCount === 0
-      ? "Pendiente de entrega"
-      : deliveredCount === uniformItems.length
-        ? "Entregado completo"
-        : "Entrega parcial";
-
+  const pending = pageSummary?.order.amountPending ?? 0;
   const amount = PaymentUtils.toNumber(formData.paidAmount);
+
+  const sumBills = (details: Record<number, number>) =>
+    BILLS.reduce((sum, b) => sum + b.value * (details[b.value] || 0), 0);
 
   const receivedDetails = Object.fromEntries(
     BILLS.map((b) => [b.value, PaymentUtils.toNumber(formData[b.inKey])]),
@@ -126,22 +86,26 @@ export const PaymentControlPage = () => {
     BILLS.map((b) => [b.value, PaymentUtils.toNumber(formData[b.outKey])]),
   ) as Record<number, number>;
 
-  const sumBills = (details: Record<number, number>) =>
-    BILLS.reduce((sum, b) => sum + b.value * (details[b.value] || 0), 0);
-
   const receivedTotal = sumBills(receivedDetails);
   const change = Math.max(0, receivedTotal - amount);
-  const changeTotal = sumBills(changeDetails);
+  const changeTotal = change > 0 ? sumBills(changeDetails) : 0;
+
+  // Validaciones en vivo
+  const amountExceedsPending = amount > pending;
+  const changeDifference = changeTotal - change; // >0 sobra, <0 falta
 
   const addPayment = () => {
     setPaymentError("");
-    // if (!Number.isInteger(amount) || amount <= 0 || amount > balance)
-    //   return setPaymentError(
-    //     "El monto del pago debe ser válido y no superar el saldo pendiente.",
-    //   );
 
+    if (!Number.isInteger(amount) || amount <= 0)
+      return setPaymentError(
+        "El monto del pago debe ser un número entero mayor a 0.",
+      );
+    if (amountExceedsPending)
+      return setPaymentError(
+        `El monto no puede superar el saldo pendiente (${PaymentUtils.getMoney(pending)}).`,
+      );
     if (!formData.paidDate) return setPaymentError("Ingresa una fecha de pago");
-
     if (receivedTotal <= 0)
       return setPaymentError(
         "Registra al menos un billete en el efectivo recibido.",
@@ -150,9 +114,13 @@ export const PaymentControlPage = () => {
       return setPaymentError(
         "El efectivo recibido es insuficiente para cubrir el pago.",
       );
-    if (change > 0 && changeTotal !== change)
+    if (change > 0 && changeDifference > 0)
       return setPaymentError(
-        "El desglose del vuelto no coincide con el vuelto calculado.",
+        `El vuelto entregado supera el correcto por ${PaymentUtils.getMoney(changeDifference)}.`,
+      );
+    if (change > 0 && changeDifference < 0)
+      return setPaymentError(
+        `Faltan ${PaymentUtils.getMoney(Math.abs(changeDifference))} por entregar de vuelto.`,
       );
 
     const dataPaymentHistory: PaymentHistory = {
@@ -160,11 +128,11 @@ export const PaymentControlPage = () => {
       paidAmount: formData.paidAmount,
       cashReceived: receivedTotal,
       chancheMoney: change,
-      paidDate: formData.paidDate,
+      paidDate: DateUtils.toIsoDate(formData.paidDate),
       paymentNumber: 0,
       observations: formData.observations,
       orderId: Number(orderId),
-      userReceived: 251,
+      userReceived: user!.id,
     };
 
     const dataInflow: PaymentHistoryDetails = {
@@ -180,38 +148,50 @@ export const PaymentControlPage = () => {
       twoHundredBills: formData.numberTwoHundredBills,
     };
 
+    const out = (key: keyof FormPaymentHistoryDTO) =>
+      change > 0 ? Number(formData[key]) : 0;
+
     const dataOutflow: PaymentHistoryDetails = {
       id: 0,
       paymentHistoryId: 0,
       typeMovement: 2,
-      numberOneBills: formData.numberOneOutputBills,
-      numberFiveBills: formData.numberFiveOutputBills,
-      numberTenBills: formData.numberTenOutputBills,
-      numberTwentyBills: formData.numberTwentyOutputBills,
-      numberFiftyBills: formData.numberFiftyOutputBills,
-      numberOneHundredBills: formData.numberOneHundredOutputBills,
-      twoHundredBills: formData.numberTwoHundredOutputBills,
+      numberOneBills: out("numberOneOutputBills"),
+      numberFiveBills: out("numberFiveOutputBills"),
+      numberTenBills: out("numberTenOutputBills"),
+      numberTwentyBills: out("numberTwentyOutputBills"),
+      numberFiftyBills: out("numberFiftyOutputBills"),
+      numberOneHundredBills: out("numberOneHundredOutputBills"),
+      twoHundredBills: out("numberTwoHundredOutputBills"),
     };
 
-    // console.log(`dataPaymentHistory == ${JSON.stringify(dataPaymentHistory)}`);
-    // console.log(`dataInflow == ${JSON.stringify(dataInflow)}`);
-    // console.log(`dataOutflow == ${JSON.stringify(dataOutflow)}`);
+    const order: UniformOrder = {
+      id: pageSummary!.order.id,
+      grandTotal: pageSummary!.order.grandTotal,
+      amountPaid: pageSummary!.order.amountPaid,
+      amountPending: pageSummary!.order.amountPending,
+      memberId: pageSummary!.order.memberId,
+      creationDate: pageSummary!.order.creationDate,
+      fullDeliveryDate: DateUtils.dateSerializer(
+        pageSummary?.order.fullDeliveryDate,
+      ),
+      instructorId: pageSummary!.order.instructorId,
+      financialState: pageSummary!.order.financialState,
+      deliveryState: pageSummary!.order.deliveryState,
+    };
 
     const saveData: SavePaymentHistory = {
       payment: dataPaymentHistory,
       inflow: dataInflow,
       outflow: dataOutflow,
+      order: order,
     };
 
-    console.log(`saveData == ${JSON.stringify(saveData)}`);
-
-    //resetForm();
-    //setShowPaymentForm(false);
+    SavePayment(saveData);
   };
 
   const resetForm = () => {
-    (Object.keys(INITIAL_FORM) as (keyof PaymentHistoryDTO)[]).forEach((key) =>
-      onCustomChange(key, INITIAL_FORM[key]),
+    (Object.keys(INITIAL_FORM) as (keyof FormPaymentHistoryDTO)[]).forEach(
+      (key) => onCustomChange(key, INITIAL_FORM[key]),
     );
   };
 
@@ -228,9 +208,50 @@ export const PaymentControlPage = () => {
     GetPaymentSummary(Number(orderId));
   }, [orderId]);
 
+  useEffect(() => {
+    if (paymentMaded) {
+      GetPaymentSummary(Number(orderId));
+    }
+  }, [paymentMaded]);
+
+  useEffect(() => {
+    if (paymentMaded) {
+      setAlert({
+        title: "Exito",
+        message: "Pago realizado exitosamente",
+        status: "success",
+      });
+
+      resetForm();
+      setShowPaymentForm(false);
+
+      setTimeout(() => {
+        ResetPaymentStore();
+      }, 4000);
+    }
+  }, [paymentMaded]);
+
+  useEffect(() => {
+    if (errorMessagePaymentSlice) {
+      setAlert({
+        title: "Error",
+        message: errorMessagePaymentSlice,
+        status: "error",
+      });
+    }
+  }, [errorMessagePaymentSlice]);
+
   return (
     <>
       {isLoadingPaymentSlice && <CustomLoader />}
+      {alert && (
+        <CustomAlert
+          title={alert.title}
+          message={alert.message}
+          status={alert.status}
+          onClose={() => setAlert(null)}
+        />
+      )}
       <div className={styles.page}>
         {/* Encabezado */}
         <div className={styles.header}>
@@ -255,6 +276,7 @@ export const PaymentControlPage = () => {
             <button
               type="button"
               className={`${styles.button} ${styles.buttonOutline}`}
+              onClick={() => navigation(-1)}
             >
               <FaArrowLeft className={styles.iconLeft} />
               Volver
@@ -297,54 +319,34 @@ export const PaymentControlPage = () => {
             <div className={styles.cardHeaderRow}>
               <div>
                 <h2 className={styles.cardTitle}>Pedido actual</h2>
-                <p className={styles.cardSub}>
-                  {uniformItems.length
-                    ? "Implementos solicitados"
-                    : "Aún no hay un pedido activo"}
-                </p>
+                <p className={styles.cardSub}>Implementos solicitados</p>
               </div>
-              {!uniformItems.length && (
-                <button
-                  type="button"
-                  className={`${styles.button} ${styles.buttonPrimary}`}
-                >
-                  <FaPlus className={styles.iconLeft} />
-                  Nuevo pedido
-                </button>
-              )}
             </div>
 
-            {uniformItems.length > 0 && (
+            {pageSummary && pageSummary?.details.length > 0 && (
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
                   <thead>
                     <tr>
                       <th>Implemento</th>
                       <th>Precio</th>
-                      <th>Pago</th>
                       <th>Entrega</th>
                       <th>Acciones</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {uniformItems.map((item) => (
+                    {pageSummary?.details.map((item) => (
                       <tr key={item.id}>
-                        <td className={styles.tdName}>{item.name}</td>
-                        <td>{PaymentUtils.getMoney(item.price)}</td>
+                        <td className={styles.tdName}>{item.nombre}</td>
+                        <td>{PaymentUtils.getMoney(item.precio)}</td>
                         <td>
-                          <span className={styles.textMuted}>
-                            {/* {paymentStatus} */}
-                            {/* {PaymentUtils.paymentStatus(paid, total)} */}
-                          </span>
-                        </td>
-                        <td>
-                          {item.delivered ? (
-                            <span className={styles.textDelivered}>
-                              Entregado · {item.deliveredAt}
-                            </span>
-                          ) : (
+                          {item.estadoEntrega === 1 ? (
                             <span className={styles.textPending}>
                               Pendiente
+                            </span>
+                          ) : (
+                            <span className={styles.textDelivered}>
+                              Entregado · {item.fechaEntrega}
                             </span>
                           )}
                         </td>
@@ -352,11 +354,10 @@ export const PaymentControlPage = () => {
                           <button
                             type="button"
                             className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
-                            //disabled={!item.delivered && paid < item.price}
                           >
-                            {item.delivered
-                              ? "Revertir entrega"
-                              : "Marcar entregado"}
+                            {item.estadoEntrega !== 1
+                              ? "Revertir"
+                              : "Entregado"}
                           </button>
                         </td>
                       </tr>
@@ -404,19 +405,19 @@ export const PaymentControlPage = () => {
                 >
                   Estado de entrega
                 </p>
-                <p className={styles.statusValue}>{deliveryStatus}</p>
+                {/* <p className={styles.statusValue}>{deliveryStatus}</p> */}
               </div>
 
-              {/* {uniformItems.length > 0 && balance > 0 && (
+              {pageSummary && pageSummary.order.amountPending !== 0 && (
                 <button
                   type="button"
                   className={`${styles.button} ${styles.buttonPrimary} ${styles.buttonFull}`}
                   onClick={() => setShowPaymentForm(!showPaymentForm)}
                 >
                   <FaPlus className={styles.iconLeft} />
-                  Registrar pago
+                  Realizar pago
                 </button>
-              )} */}
+              )}
             </div>
           </div>
         </div>
@@ -468,8 +469,9 @@ export const PaymentControlPage = () => {
                 ))}
               </div>
               <p className={styles.cashTotal}>
-                Efectivo recibido:{" "}
-                <strong>{PaymentUtils.getMoney(receivedTotal)}</strong>
+                <strong>
+                  Efectivo recibido: {PaymentUtils.getMoney(receivedTotal)}
+                </strong>
               </p>
             </div>
 
@@ -487,6 +489,12 @@ export const PaymentControlPage = () => {
                 <span className={styles.textSuccess}>Pago exacto</span>
               )}
             </div>
+            {amountExceedsPending && (
+              <p className={styles.textDanger}>
+                El monto supera el saldo pendiente (
+                {PaymentUtils.getMoney(pending)}).
+              </p>
+            )}
 
             {change > 0 && (
               <div className={styles.cashSection}>
@@ -511,6 +519,22 @@ export const PaymentControlPage = () => {
                   Total vuelto entregado:{" "}
                   <strong>{PaymentUtils.getMoney(changeTotal)}</strong>
                 </p>
+
+                {changeDifference > 0 && (
+                  <p className={styles.textDanger}>
+                    El vuelto entregado supera al correcto por{" "}
+                    {PaymentUtils.getMoney(changeDifference)}.
+                  </p>
+                )}
+                {changeDifference < 0 && (
+                  <p className={styles.textDanger}>
+                    Faltan {PaymentUtils.getMoney(Math.abs(changeDifference))}{" "}
+                    por entregar.
+                  </p>
+                )}
+                {changeDifference === 0 && (
+                  <p className={styles.textSuccess}>El vuelto coincide.</p>
+                )}
               </div>
             )}
 
@@ -554,39 +578,30 @@ export const PaymentControlPage = () => {
         )}
 
         {/* Historial de pagos */}
-        {uniformPayments.length > 0 && (
+        {pageSummary && pageSummary.paymentHistory.length > 0 && (
           <div className={styles.card}>
             <h2 className={`${styles.cardTitle} ${styles.formTitle}`}>
               Historial de pagos
             </h2>
             <div>
-              {uniformPayments.map((payment, index) => (
-                <div
-                  key={`${payment.date}-${index}`}
-                  className={styles.historyRow}
-                >
+              {pageSummary.paymentHistory.map((payment) => (
+                <div key={payment.id} className={styles.historyRow}>
                   <div>
+                    <p className={styles.historyMain}>#{payment.numeroPago}</p>
                     <p className={styles.historyMain}>
-                      {payment.date} · Pago de{" "}
-                      {PaymentUtils.getMoney(payment.amount)}
+                      {DateUtils.formatDate(payment.fechaPagado)} · Pago de{" "}
+                      {PaymentUtils.getMoney(payment.montoPagado)}
                     </p>
                     <p className={styles.historyMeta}>
                       Efectivo recibido:{" "}
-                      {PaymentUtils.getMoney(payment.cashReceived)} · Vuelto:{" "}
-                      {PaymentUtils.getMoney(payment.change)}
+                      {PaymentUtils.getMoney(payment.efectivoRecibido)} ·
+                      Vuelto: {PaymentUtils.getMoney(payment.vuelto)}
                     </p>
                     <p className={styles.historyMeta}>
-                      {PaymentUtils.describeCash(payment.receivedDetails) ||
-                        "Sin desglose"}
+                      {PaymentUtils.describeCash(payment.details)}
                     </p>
-                    {payment.change > 0 && (
-                      <p className={styles.historyMeta}>
-                        Vuelto entregado:{" "}
-                        {PaymentUtils.describeCash(payment.changeDetails)}
-                      </p>
-                    )}
                   </div>
-                  <strong>{PaymentUtils.getMoney(payment.amount)}</strong>
+                  <strong>{PaymentUtils.getMoney(payment.montoPagado)}</strong>
                 </div>
               ))}
             </div>

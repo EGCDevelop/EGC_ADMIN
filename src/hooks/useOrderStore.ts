@@ -67,7 +67,7 @@ export const useOrderStore = () => {
 
   const SaveOrder = async (data: SaveOrdenDTO) => {
     dispatch(onLoadingOrderSlice());
-    console.log(data);
+    
     try {
       const response = await fetch(`${apiUrl}/Order/save_order`, {
         method: "POST",

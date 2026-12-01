@@ -4,14 +4,21 @@ import { AppDispatch, RootState } from "../store/store";
 import {
   onErrorMessagePaymentSlice,
   onLoadingPaymentSlice,
+  onResetStates,
   onSetPageSummaryPaymentSlice,
+  onSetPaymentMaded,
 } from "../store/paymentSlice";
+import SavePaymentHistory from "../interfaces/uniform/SavePaymentHistory.types";
 
 const apiUrl = Config.apiUrl;
 
 export const usePaymentStore = () => {
-  const { isLoadingPaymentSlice, pageSummary, errorMessagePaymentSlice } =
-    useSelector((state: RootState) => state.payment);
+  const {
+    isLoadingPaymentSlice,
+    pageSummary,
+    paymentMaded,
+    errorMessagePaymentSlice,
+  } = useSelector((state: RootState) => state.payment);
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -43,17 +50,49 @@ export const usePaymentStore = () => {
         return;
       }
 
-      console.log(data);
       dispatch(onSetPageSummaryPaymentSlice(data));
     } catch (error) {
       dispatch(onErrorMessagePaymentSlice((error as Error).message));
     }
   };
 
+  const SavePayment = async (data: SavePaymentHistory) => {
+    dispatch(onLoadingPaymentSlice());
+    try {
+      const response = await fetch(`${apiUrl}/Payment/save_payment`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        dispatch(
+          onErrorMessagePaymentSlice(
+            result.message ?? `Error al registrar el pago ...`,
+          ),
+        );
+        return;
+      }
+      dispatch(onSetPaymentMaded(result.ok === true));
+    } catch (error) {
+      dispatch(onErrorMessagePaymentSlice((error as Error).message));
+    }
+  };
+
+  const ResetPaymentStore = () => dispatch(onResetStates());
+
   return {
     isLoadingPaymentSlice,
     pageSummary,
+    paymentMaded,
     errorMessagePaymentSlice,
+
     GetPaymentSummary,
+    SavePayment,
+    ResetPaymentStore,
   };
 };

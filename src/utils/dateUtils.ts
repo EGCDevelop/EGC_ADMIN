@@ -58,6 +58,22 @@ class DateUtils {
 
     return `${year}${separator}${month}${separator}${day}`;
   };
+
+  public static dateSerializer = (
+    date: string | null | undefined,
+  ): string | null => {
+    if (!date) return null;
+
+    return (date as unknown as string) !== "0001-01-01T00:00:00" ? date : null;
+  };
+
+  public static toIsoDate = (value: string): string => {
+    // Si ya viene como yyyy-MM-dd, se deja igual
+    if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
+
+    const [day, month, year] = value.split("/");
+    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  };
 }
 
 export default DateUtils;
