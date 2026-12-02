@@ -32,6 +32,55 @@
   gap: 0.5rem;
 }
 
+/* -------- DELIVERY MODAL */
+.containerBodyDeliveryModal {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 0 0.7rem;
+}
+
+.containerConfirmDeliveryButtons {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
+
+  & > button {
+    padding: 0.9rem;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    scale: 1;
+    font-size: 1rem;
+
+    &:nth-child(1) {
+      background-color: #000;
+      color: #fff;
+      scale: 1;
+      transition: scale 0.2s ease;
+    }
+
+    &:nth-child(2) {
+      background-color: #f5f5f5;
+    }
+
+    &:hover {
+      scale: 1.03;
+    }
+  }
+}
+
+.containerBodyDeliveryModal > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 1.1rem;
+  text-align: center;
+}
+/* -------------------------------------  */
+
 /* ---------- Tarjetas ---------- */
 .card {
   border-radius: 0.75rem;
@@ -312,12 +361,6 @@
 
 .notesBlock {
   margin-top: 1rem;
-}
-
-.formError {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
 }
 
 .textSuccess {

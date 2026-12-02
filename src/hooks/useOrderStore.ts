@@ -7,9 +7,12 @@ import {
   onSetDataListOrderSlice,
   onSetSummaryDataListOrderSlice,
   onSetOrderCreated,
+  onSetUpdateDeliveryImplement,
 } from "../store/orderSlice";
 import Config from "../utils/Config";
 import SaveOrdenDTO from "../interfaces/DTOs/SaveOrdenDTO.types";
+import OrderDetailSummary from "../interfaces/DTOs/OrderDetailSummary.types";
+import UniformOrder from "../interfaces/uniform/UniformOrder.types";
 
 const apiUrl = Config.apiUrl;
 
@@ -19,6 +22,7 @@ export const useOrderStore = () => {
     dataListOrderSlice,
     dataSummaryListOrderSlice,
     orderCreated,
+    stateUpdateDeliveryImplement,
     errorMessageOrderSlice,
   } = useSelector((state: RootState) => state.order);
 
@@ -67,7 +71,7 @@ export const useOrderStore = () => {
 
   const SaveOrder = async (data: SaveOrdenDTO) => {
     dispatch(onLoadingOrderSlice());
-    
+
     try {
       const response = await fetch(`${apiUrl}/Order/save_order`, {
         method: "POST",
@@ -135,6 +139,44 @@ export const useOrderStore = () => {
     }
   };
 
+  const UpdateDeliveryImplement = async (
+    newDataUpdate: OrderDetailSummary,
+    newOrder: UniformOrder,
+  ) => {
+    dispatch(onLoadingOrderSlice());
+
+    try {
+      const response = await fetch(
+        `${apiUrl}/Order/update_delivery_implement`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orderDetail: newDataUpdate,
+            uniformOrder: newOrder,
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        dispatch(
+          onErrorOrderSlice(
+            result.message ?? `Error al entregar el pedido ...`,
+          ),
+        );
+        return;
+      }
+
+      dispatch(onSetUpdateDeliveryImplement(result.ok === true));
+    } catch (error) {
+      dispatch(onErrorOrderSlice((error as Error).message));
+    }
+  };
+
   const ResetSave = () => dispatch(onResetSave());
 
   return {
@@ -143,10 +185,12 @@ export const useOrderStore = () => {
     dataSummaryListOrderSlice,
     orderCreated,
     errorMessageOrderSlice,
+    stateUpdateDeliveryImplement,
 
     GetOrderByFilters,
     SaveOrder,
     ResetSave,
     GetOrderSummary,
+    UpdateDeliveryImplement,
   };
 };

@@ -20,6 +20,7 @@ interface OrderSlice {
   dataListOrderSlice?: OrderSliceDataList | null;
   dataSummaryListOrderSlice?: OrderSummarySliceDataList | null;
   orderCreated: boolean;
+  stateUpdateDeliveryImplement: boolean;
   errorMessageOrderSlice?: string | undefined;
 }
 
@@ -28,6 +29,7 @@ const initialState: OrderSlice = {
   dataListOrderSlice: null,
   dataSummaryListOrderSlice: null,
   orderCreated: false,
+  stateUpdateDeliveryImplement: false,
   errorMessageOrderSlice: undefined,
 };
 
@@ -64,6 +66,12 @@ export const orderSlice = createSlice({
       state.errorMessageOrderSlice = undefined;
     },
 
+    onSetUpdateDeliveryImplement: (state, action: PayloadAction<boolean>) => {
+      state.isLoadingOrderSlice = false;
+      state.stateUpdateDeliveryImplement = action.payload;
+      state.errorMessageOrderSlice = undefined;
+    },
+
     onErrorOrderSlice: (state, action: PayloadAction<string | undefined>) => {
       state.isLoadingOrderSlice = false;
       state.errorMessageOrderSlice = action.payload;
@@ -72,6 +80,7 @@ export const orderSlice = createSlice({
     onResetSave: (state) => {
       state.isLoadingOrderSlice = false;
       state.orderCreated = false;
+      state.stateUpdateDeliveryImplement = false;
     },
   },
 });
@@ -81,6 +90,7 @@ export const {
   onSetDataListOrderSlice,
   onSetSummaryDataListOrderSlice,
   onSetOrderCreated,
+  onSetUpdateDeliveryImplement,
   onErrorOrderSlice,
   onResetSave,
 } = orderSlice.actions;
