@@ -21,6 +21,7 @@ interface OrderSlice {
   dataSummaryListOrderSlice?: OrderSummarySliceDataList | null;
   orderCreated: boolean;
   stateUpdateDeliveryImplement: boolean;
+  confirmRevertDelivery: boolean;
   errorMessageOrderSlice?: string | undefined;
 }
 
@@ -30,6 +31,7 @@ const initialState: OrderSlice = {
   dataSummaryListOrderSlice: null,
   orderCreated: false,
   stateUpdateDeliveryImplement: false,
+  confirmRevertDelivery: false,
   errorMessageOrderSlice: undefined,
 };
 
@@ -72,6 +74,12 @@ export const orderSlice = createSlice({
       state.errorMessageOrderSlice = undefined;
     },
 
+    onSetRevertDeliveryImplement: (state, action: PayloadAction<boolean>) => {
+      state.isLoadingOrderSlice = false;
+      state.confirmRevertDelivery = action.payload;
+      state.errorMessageOrderSlice = undefined;
+    },
+
     onErrorOrderSlice: (state, action: PayloadAction<string | undefined>) => {
       state.isLoadingOrderSlice = false;
       state.errorMessageOrderSlice = action.payload;
@@ -81,6 +89,7 @@ export const orderSlice = createSlice({
       state.isLoadingOrderSlice = false;
       state.orderCreated = false;
       state.stateUpdateDeliveryImplement = false;
+      state.confirmRevertDelivery = false;
     },
   },
 });
@@ -91,6 +100,7 @@ export const {
   onSetSummaryDataListOrderSlice,
   onSetOrderCreated,
   onSetUpdateDeliveryImplement,
+  onSetRevertDeliveryImplement,
   onErrorOrderSlice,
   onResetSave,
 } = orderSlice.actions;

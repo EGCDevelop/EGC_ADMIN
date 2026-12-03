@@ -8,6 +8,7 @@ import {
   onSetSummaryDataListOrderSlice,
   onSetOrderCreated,
   onSetUpdateDeliveryImplement,
+  onSetRevertDeliveryImplement,
 } from "../store/orderSlice";
 import Config from "../utils/Config";
 import SaveOrdenDTO from "../interfaces/DTOs/SaveOrdenDTO.types";
@@ -23,6 +24,7 @@ export const useOrderStore = () => {
     dataSummaryListOrderSlice,
     orderCreated,
     stateUpdateDeliveryImplement,
+    confirmRevertDelivery,
     errorMessageOrderSlice,
   } = useSelector((state: RootState) => state.order);
 
@@ -177,6 +179,48 @@ export const useOrderStore = () => {
     }
   };
 
+  const RevertDeliveryImplement = async (
+    newDataUpdate: OrderDetailSummary,
+    newOrder: UniformOrder,
+    userId: number,
+    userName: string,
+  ) => {
+    dispatch(onLoadingOrderSlice());
+
+    try {
+      const response = await fetch(
+        `${apiUrl}/Order/revert_delivery_implement`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orderDetail: newDataUpdate,
+            uniformOrder: newOrder,
+            userId: userId,
+            userName: userName,
+          }),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        dispatch(
+          onErrorOrderSlice(
+            result.message ?? `Error al revertir la entrega ...`,
+          ),
+        );
+        return;
+      }
+
+      dispatch(onSetRevertDeliveryImplement(result.ok === true));
+    } catch (error) {
+      dispatch(onErrorOrderSlice((error as Error).message));
+    }
+  };
+
   const ResetSave = () => dispatch(onResetSave());
 
   return {
@@ -186,11 +230,13 @@ export const useOrderStore = () => {
     orderCreated,
     errorMessageOrderSlice,
     stateUpdateDeliveryImplement,
+    confirmRevertDelivery,
 
     GetOrderByFilters,
     SaveOrder,
     ResetSave,
     GetOrderSummary,
     UpdateDeliveryImplement,
+    RevertDeliveryImplement,
   };
 };

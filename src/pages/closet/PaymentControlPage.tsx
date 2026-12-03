@@ -16,9 +16,6 @@ import { CustomDatePicker } from "../components/CustomDatePicker";
 import { CustomTextarea } from "../components/CustomTextarea";
 import PaymentUtils from "../../utils/paymentUtils";
 import { useNavigate, useParams } from "react-router-dom";
-import PaymentHistory from "../../interfaces/uniform/PaymentHistory.types";
-import PaymentHistoryDetails from "../../interfaces/uniform/PaymentHistoryDetails.types";
-import SavePaymentHistory from "../../interfaces/uniform/SavePaymentHistory.types";
 import { usePaymentStore } from "../../hooks/usePaymentStore";
 import { CustomLoader } from "../components/CustomLoader";
 import ErrorData from "../../interfaces/ErrorData.types";
@@ -29,6 +26,7 @@ import UniformOrder from "../../interfaces/uniform/UniformOrder.types";
 import CustomModal from "../components/CustomModal";
 import OrderDetailSummary from "../../interfaces/DTOs/OrderDetailSummary.types";
 import { useOrderStore } from "../../hooks/useOrderStore";
+import { RevertDeliveryModal } from "./components/RevertDeliveryModal";
 
 const BILLS: {
   value: number;
@@ -70,6 +68,7 @@ export const PaymentControlPage = () => {
     isLoadingOrderSlice,
     errorMessageOrderSlice,
     stateUpdateDeliveryImplement,
+    confirmRevertDelivery,
     UpdateDeliveryImplement,
   } = useOrderStore();
 
@@ -86,6 +85,12 @@ export const PaymentControlPage = () => {
     useState<boolean>(false);
   const [detailConfirmDelivery, setDetailConfirmDelivery] =
     useState<OrderDetailSummary>();
+
+  // para el modal de reversion
+  const [detailRevertDelivery, setDetailRevertDelivery] =
+    useState<OrderDetailSummary>();
+  const [showRevertDeliveryModal, setShowRevertDeliveryModal] =
+    useState<boolean>(false);
 
   const [isGeneratingStatement, setIsGeneratingStatement] = useState(false);
   const [showStatement, setShowStatement] = useState(false);
@@ -115,6 +120,11 @@ export const PaymentControlPage = () => {
   const openConfirmDeliveryModal = (detail: OrderDetailSummary) => {
     setShowConfirmDelivery(true);
     setDetailConfirmDelivery(detail);
+  };
+
+  const openShowRevertDeliveryModal = (detail: OrderDetailSummary) => {
+    setShowRevertDeliveryModal(true);
+    setDetailRevertDelivery(detail);
   };
 
   const addPayment = () => {
@@ -229,9 +239,6 @@ export const PaymentControlPage = () => {
       fechaEntrega: new Date().toISOString(),
     };
 
-    console.log(newDataUpdate);
-    console.log(newOrder);
-
     UpdateDeliveryImplement(newDataUpdate, newOrder);
   };
 
@@ -267,6 +274,12 @@ export const PaymentControlPage = () => {
   }, [stateUpdateDeliveryImplement]);
 
   useEffect(() => {
+    if (confirmRevertDelivery) {
+      GetPaymentSummary(Number(orderId));
+    }
+  }, [confirmRevertDelivery]);
+
+  useEffect(() => {
     if (paymentMaded) {
       setAlert({
         title: "Exito",
@@ -297,6 +310,21 @@ export const PaymentControlPage = () => {
       }, 4000);
     }
   }, [stateUpdateDeliveryImplement]);
+
+  useEffect(() => {
+    if (confirmRevertDelivery) {
+      setAlert({
+        title: "Exito",
+        message: "La entrega fue revertida exitosamente",
+        status: "success",
+      });
+
+      setShowRevertDeliveryModal(false);
+      setTimeout(() => {
+        ResetPaymentStore();
+      }, 4000);
+    }
+  }, [confirmRevertDelivery]);
 
   useEffect(() => {
     if (errorMessagePaymentSlice) {
@@ -344,6 +372,23 @@ export const PaymentControlPage = () => {
           </div>
         </CustomModal>
       )}
+
+      <CustomModal
+        title="Confirmación de acción"
+        size="small"
+        isOpen={showRevertDeliveryModal}
+        closeOnOverlayClick
+        showCloseButton
+        onClose={() => setShowRevertDeliveryModal(false)}
+      >
+        <RevertDeliveryModal
+          detailRevertDelivery={detailRevertDelivery!}
+          userId={user?.id}
+          userName={user?.nombre}
+          order={pageSummary?.order}
+          onClose={() => setShowRevertDeliveryModal(false)}
+        />
+      </CustomModal>
 
       {alert && (
         <CustomAlert
@@ -449,7 +494,7 @@ export const PaymentControlPage = () => {
                             </span>
                           ) : (
                             <span className={styles.textDelivered}>
-                              Entregado · {item.fechaEntrega}
+                              {DateUtils.formatDate(item.fechaEntrega!)}
                             </span>
                           )}
                         </td>
@@ -461,7 +506,7 @@ export const PaymentControlPage = () => {
                                 className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
                                 onClick={
                                   item.estadoEntrega !== 1
-                                    ? () => {}
+                                    ? () => openShowRevertDeliveryModal(item)
                                     : () => openConfirmDeliveryModal(item)
                                 }
                               >
