@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import MemberDTO from "../interfaces/MemberDTO";
 import UniformOrder from "../interfaces/uniform/UniformOrder.types";
 import OrderSummary from "../interfaces/DTOs/OrderSummary";
+import OrderByInstructorsDTO from "../interfaces/DTOs/OrderByInstructorsDTO.types";
 
 type OrderSliceDataList = {
   ok: boolean;
@@ -19,6 +20,7 @@ interface OrderSlice {
   isLoadingOrderSlice: boolean;
   dataListOrderSlice?: OrderSliceDataList | null;
   dataSummaryListOrderSlice?: OrderSummarySliceDataList | null;
+  dataListOrderByInstructor: OrderByInstructorsDTO[];
   orderCreated: boolean;
   stateUpdateDeliveryImplement: boolean;
   confirmRevertDelivery: boolean;
@@ -29,6 +31,7 @@ const initialState: OrderSlice = {
   isLoadingOrderSlice: false,
   dataListOrderSlice: null,
   dataSummaryListOrderSlice: null,
+  dataListOrderByInstructor: [],
   orderCreated: false,
   stateUpdateDeliveryImplement: false,
   confirmRevertDelivery: false,
@@ -59,6 +62,15 @@ export const orderSlice = createSlice({
     ) => {
       state.isLoadingOrderSlice = false;
       state.dataSummaryListOrderSlice = action.payload;
+      state.errorMessageOrderSlice = undefined;
+    },
+
+    onSetDataListOrderByInstructor: (
+      state,
+      action: PayloadAction<OrderByInstructorsDTO[]>,
+    ) => {
+      state.isLoadingOrderSlice = false;
+      state.dataListOrderByInstructor = action.payload;
       state.errorMessageOrderSlice = undefined;
     },
 
@@ -101,6 +113,7 @@ export const {
   onSetOrderCreated,
   onSetUpdateDeliveryImplement,
   onSetRevertDeliveryImplement,
+  onSetDataListOrderByInstructor,
   onErrorOrderSlice,
   onResetSave,
 } = orderSlice.actions;

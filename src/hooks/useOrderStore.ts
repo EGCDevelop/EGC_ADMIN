@@ -9,11 +9,13 @@ import {
   onSetOrderCreated,
   onSetUpdateDeliveryImplement,
   onSetRevertDeliveryImplement,
+  onSetDataListOrderByInstructor,
 } from "../store/orderSlice";
 import Config from "../utils/Config";
 import SaveOrdenDTO from "../interfaces/DTOs/SaveOrdenDTO.types";
 import OrderDetailSummary from "../interfaces/DTOs/OrderDetailSummary.types";
 import UniformOrder from "../interfaces/uniform/UniformOrder.types";
+import { useAuthStore } from "./useAuthStore";
 
 const apiUrl = Config.apiUrl;
 
@@ -24,11 +26,14 @@ export const useOrderStore = () => {
     dataSummaryListOrderSlice,
     orderCreated,
     stateUpdateDeliveryImplement,
+    dataListOrderByInstructor,
     confirmRevertDelivery,
     errorMessageOrderSlice,
   } = useSelector((state: RootState) => state.order);
 
   const dispatch = useDispatch<AppDispatch>();
+
+  const { user } = useAuthStore();
 
   const GetOrderByFilters = async (
     memberId: number,
@@ -221,6 +226,57 @@ export const useOrderStore = () => {
     }
   };
 
+  const GetOrderByInstructors = async (
+    like?: string,
+    squadId?: number,
+    deliveryState: number = 0,
+  ) => {
+    dispatch(onLoadingOrderSlice());
+    try {
+      const queryParams = new URLSearchParams();
+
+      queryParams.append("deliveryState", deliveryState.toString());
+      if (like) queryParams.append("like", like);
+
+      if (user!.rol === 1) {
+        // Si es Admin y seleccionó algo, lo mandamos; si no, 0
+        queryParams.append("squadId", squadId?.toString() || "0");
+      } else {
+        // Si NO es admin
+        if (squadId && squadId !== 0) {
+          // Si seleccionó una específica del combo, mandamos solo esa
+          queryParams.append("squadId", squadId.toString());
+        } else {
+          // Si no seleccionó ninguna, mandamos TODAS sus permitidas
+          queryParams.append("squadId", user!.squadIdList.join(","));
+        }
+      }
+
+      const response = await fetch(
+        `${apiUrl}/Order/get_order_by_instructors?${queryParams.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        dispatch(
+          onErrorOrderSlice(data.message || "Error al obtener ordenes..."),
+        );
+        return;
+      }
+
+      dispatch(onSetDataListOrderByInstructor(data.list));
+    } catch (error) {
+      dispatch(onErrorOrderSlice((error as Error).message));
+    }
+  };
+
   const ResetSave = () => dispatch(onResetSave());
 
   return {
@@ -231,6 +287,7 @@ export const useOrderStore = () => {
     errorMessageOrderSlice,
     stateUpdateDeliveryImplement,
     confirmRevertDelivery,
+    dataListOrderByInstructor,
 
     GetOrderByFilters,
     SaveOrder,
@@ -238,5 +295,6 @@ export const useOrderStore = () => {
     GetOrderSummary,
     UpdateDeliveryImplement,
     RevertDeliveryImplement,
+    GetOrderByInstructors,
   };
 };

@@ -13,6 +13,7 @@ import { ClosetBuilderPage } from "../pages/closet/ClosetBuilderPage";
 import { UniformOrdersPage } from "../pages/closet/UniformOrdersPage";
 import { PaymentControlPage } from "../pages/closet/PaymentControlPage";
 import ImplementsPage from "../pages/implements/ImplementsPage";
+import UniformInspectionPage from "../pages/inspection/UniformInspectionPage";
 
 export const AppRouter = () => {
   const { status, user, checkAuth } = useAuthStore();
@@ -39,6 +40,7 @@ export const AppRouter = () => {
                 <Route index element={<Navigate to="/dashboard" />} />
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="usuarios" element={<MemberPage />} />
+                <Route path="inspection" element={<UniformInspectionPage />} />
                 <Route path="instructors" element={<InstructorsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="implements" element={<ImplementsPage />} />

@@ -1,0 +1,176 @@
+.page {
+  max-width: 80rem; /* max-w-7xl */
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* space-y-6 */
+}
+
+/* ---------- Encabezado ---------- */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em; /* tracking-widest */
+  color: #6b7280; /* gray-500 */
+}
+
+.title {
+  margin: 0;
+  font-size: 1.875rem; /* text-3xl */
+  line-height: 2.25rem;
+  font-weight: 700;
+  color: #111827; /* gray-900 */
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: #6b7280;
+}
+
+/* ---------- Títulos de sección ---------- */
+.sectionTitle {
+  margin: 0 0 0.75rem; /* mb-3 */
+  font-size: 1.125rem; /* text-lg */
+  line-height: 1.75rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.sectionText {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: #6b7280;
+}
+
+/* ---------- Resumen general ---------- */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem; /* gap-3 */
+}
+
+@media (min-width: 1024px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.statCard {
+  border-radius: 0.75rem; /* rounded-xl */
+  border: 1px solid #e5e7eb; /* gray-200 */
+  background-color: #ffffff;
+  padding: 1.25rem; /* p-5 */
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1); /* shadow-sm */
+}
+
+.statLabel {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: #6b7280;
+}
+
+.statValue {
+  margin: 0.5rem 0 0;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* ---------- Estado de integrantes ---------- */
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* space-y-4 */
+}
+
+/* El título de esta sección no lleva margen inferior (va seguido del texto) */
+.members .sectionTitle {
+  margin-bottom: 0;
+}
+
+/* ---------- Lista de integrantes ---------- */
+.listBox {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.row + .row {
+  border-top: 1px solid #f3f4f6; /* divide-y divide-gray-100 */
+}
+
+@media (min-width: 1024px) {
+  .row {
+    grid-template-columns: 1.5fr 1fr 1fr auto; /* lg:grid-cols-[1.5fr_1fr_1fr_auto] */
+    align-items: center;
+  }
+}
+
+.memberName {
+  margin: 0;
+  font-weight: 600;
+  color: #111827;
+}
+
+.memberSquad {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: #6b7280;
+}
+
+.cellLabel {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  color: #9ca3af; /* gray-400 */
+}
+
+.cellValue {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.cellStatus {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: #6b7280;
+}
