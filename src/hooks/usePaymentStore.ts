@@ -83,6 +83,27 @@ export const usePaymentStore = () => {
     }
   };
 
+  const GenerateAccountStatement = async (
+    orderId: number,
+  ): Promise<Blob | null> => {
+    try {
+      const response = await fetch(
+        `${apiUrl}/Payment/statement_account?orderId=${orderId}`,
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        dispatch(onErrorMessagePaymentSlice(errorText));
+        return null;
+      }
+
+      return await response.blob();
+    } catch (error) {
+      dispatch(onErrorMessagePaymentSlice((error as Error).message));
+      return null;
+    }
+  };
+
   const ResetPaymentStore = () => dispatch(onResetStates());
 
   return {
@@ -94,5 +115,6 @@ export const usePaymentStore = () => {
     GetPaymentSummary,
     SavePayment,
     ResetPaymentStore,
+    GenerateAccountStatement,
   };
 };

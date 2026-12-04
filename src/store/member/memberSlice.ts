@@ -1,10 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import MemberDTO from "../../interfaces/MemberDTO";
+import IntegranteFullDTO from "../../interfaces/DTOs/IntegranteFullDTO.types";
 
 interface MemberSlice {
   isLoadingMemberSlice: boolean;
   memberDataList: MemberDTO[];
   memeberById?: MemberDTO | undefined;
+  memberFullData: IntegranteFullDTO[];
   lastCreate?: boolean;
   lastUpdate?: boolean;
   changeMemberState?: boolean;
@@ -16,6 +18,7 @@ const initialState: MemberSlice = {
   isLoadingMemberSlice: false,
   memberDataList: [],
   memeberById: undefined,
+  memberFullData: [],
   lastCreate: false,
   lastUpdate: false,
   changeMemberState: false,
@@ -45,6 +48,15 @@ export const memberSlice = createSlice({
       state.memeberById = action.payload;
       state.lastCreate = false;
       state.lastUpdate = false;
+      state.errorMemberSliceMessage = undefined;
+    },
+
+    onSetIntegranteFullDTO: (
+      state,
+      action: PayloadAction<IntegranteFullDTO[]>,
+    ) => {
+      state.isLoadingMemberSlice = false;
+      state.memberFullData = action.payload;
       state.errorMemberSliceMessage = undefined;
     },
 
@@ -93,5 +105,6 @@ export const {
   onSetChangeMemberPassword,
   onResetStates,
   onSetMemberById,
+  onSetIntegranteFullDTO,
 } = memberSlice.actions;
 export default memberSlice.reducer;

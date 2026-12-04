@@ -1,12 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import MemberDTO from "../interfaces/MemberDTO";
 import UniformOrder from "../interfaces/uniform/UniformOrder.types";
 import OrderDetailSummary from "../interfaces/DTOs/OrderDetailSummary.types";
 import PaymentHistoryDTO from "../interfaces/DTOs/PaymentHistoryDTO.types";
+import IntegranteFullDTO from "../interfaces/DTOs/IntegranteFullDTO.types";
 
 type PaymentPageSummary = {
   ok: boolean;
-  member: MemberDTO;
+  member: IntegranteFullDTO;
   order: UniformOrder;
   details: OrderDetailSummary[];
   paymentHistory: PaymentHistoryDTO[];

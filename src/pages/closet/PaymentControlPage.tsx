@@ -1,12 +1,6 @@
 import styles from "./styles/payment-control-page.module.css";
 import { useEffect, useState } from "react";
-import {
-  FaArrowLeft,
-  FaCreditCard,
-  FaDownload,
-  FaPlus,
-  FaUser,
-} from "react-icons/fa6";
+import { FaArrowLeft, FaDownload } from "react-icons/fa6";
 import { CustomInput } from "../components/CustomInput";
 import { useForm } from "../../hooks/useForm";
 import FormPaymentHistoryDTO, {
@@ -27,6 +21,9 @@ import CustomModal from "../components/CustomModal";
 import OrderDetailSummary from "../../interfaces/DTOs/OrderDetailSummary.types";
 import { useOrderStore } from "../../hooks/useOrderStore";
 import { RevertDeliveryModal } from "./components/RevertDeliveryModal";
+import { MemberInformation } from "./components/MemberInformation";
+import { MemberPaymentGrid } from "./components/MemberPaymentGrid";
+import { MemberPaymentHistory } from "./components/MemberPaymentHistory";
 
 const BILLS: {
   value: number;
@@ -61,6 +58,7 @@ export const PaymentControlPage = () => {
     errorMessagePaymentSlice,
     GetPaymentSummary,
     SavePayment,
+    GenerateAccountStatement,
     ResetPaymentStore,
   } = usePaymentStore();
 
@@ -93,7 +91,6 @@ export const PaymentControlPage = () => {
     useState<boolean>(false);
 
   const [isGeneratingStatement, setIsGeneratingStatement] = useState(false);
-  const [showStatement, setShowStatement] = useState(false);
 
   const pending = pageSummary?.order.amountPending ?? 0;
   const amount = PaymentUtils.toNumber(formData.paidAmount);
@@ -249,12 +246,34 @@ export const PaymentControlPage = () => {
   };
 
   // Maqueta: simula la generación del PDF. Aquí iría la generación real (jsPDF).
-  const generateAccountStatement = () => {
+  const downloadBlob = (blob: Blob, fileName: string) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const generateAccountStatement = async () => {
     setIsGeneratingStatement(true);
-    setTimeout(() => {
-      setIsGeneratingStatement(false);
-      setShowStatement(true);
-    }, 800);
+
+    const blob = await GenerateAccountStatement(Number(orderId));
+    const memberData = pageSummary!.member;
+    const filaName = memberData.nombres
+      .concat("_")
+      .concat(memberData.apellidos)
+      .concat("_")
+      .concat(memberData.nombreEscuadra)
+      .concat("_")
+      .concat(new Date().toISOString())
+      .concat(".pdf");
+
+    downloadBlob(blob!, filaName);
+
+    setIsGeneratingStatement(false);
   };
 
   useEffect(() => {
@@ -431,155 +450,19 @@ export const PaymentControlPage = () => {
         </div>
 
         {/* Información del integrante */}
-        <div className={`${styles.card} ${styles.cardSpaced}`}>
-          <div className={styles.cardIconHeader}>
-            <FaUser className={styles.headerIcon} />
-            <h2 className={styles.cardTitle}>Información del integrante</h2>
-          </div>
-          <div className={styles.infoGrid}>
-            <div>
-              <p className={styles.infoLabel}>Nombre</p>
-              <p className={styles.infoValue}>
-                {pageSummary?.member.intNombres}{" "}
-                {pageSummary?.member.intApellidos}
-              </p>
-            </div>
-            <div>
-              <p className={styles.infoLabel}>Estado</p>
-              <p className={styles.infoValue}>
-                {pageSummary?.member.intEsNuevo === 1 ? "Nuevo" : "Antiguo"}
-              </p>
-            </div>
-            <div>
-              <p className={styles.infoLabel}>Tel.</p>
-              <p className={styles.infoValue}>
-                {pageSummary?.member.intTelefono}
-              </p>
-            </div>
-          </div>
-        </div>
+        {pageSummary && <MemberInformation member={pageSummary.member} />}
 
         {/* Pedido actual + Pagos */}
-        <div className={`${styles.mainGrid}`}>
-          <div className={`${styles.card} ${styles.orderCard}`}>
-            <div className={styles.cardHeaderRow}>
-              <div>
-                <h2 className={styles.cardTitle}>Pedido actual</h2>
-                <p className={styles.cardSub}>Implementos solicitados</p>
-              </div>
-            </div>
-
-            {pageSummary && pageSummary?.details.length > 0 && (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Implemento</th>
-                      <th>Precio</th>
-                      <th>Entrega</th>
-                      {pageSummary && pageSummary.order.amountPending === 0 && (
-                        <th>Acciones</th>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pageSummary?.details.map((item) => (
-                      <tr key={item.id}>
-                        <td className={styles.tdName}>{item.nombre}</td>
-                        <td>{PaymentUtils.getMoney(item.precio)}</td>
-                        <td>
-                          {item.estadoEntrega === 1 ? (
-                            <span className={styles.textPending}>
-                              Pendiente
-                            </span>
-                          ) : (
-                            <span className={styles.textDelivered}>
-                              {DateUtils.formatDate(item.fechaEntrega!)}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          {pageSummary &&
-                            pageSummary.order.amountPending === 0 && (
-                              <button
-                                type="button"
-                                className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
-                                onClick={
-                                  item.estadoEntrega !== 1
-                                    ? () => openShowRevertDeliveryModal(item)
-                                    : () => openConfirmDeliveryModal(item)
-                                }
-                              >
-                                {item.estadoEntrega !== 1
-                                  ? "Revertir"
-                                  : "Entregado"}
-                              </button>
-                            )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          <div className={styles.card}>
-            <div className={styles.sideHeader}>
-              <FaCreditCard className={styles.headerIcon} />
-              <h2 className={styles.cardTitle}>Pagos</h2>
-            </div>
-            <div className={styles.sideBody}>
-              <div className={styles.sideRow}>
-                <span className={styles.sideLabel}>Total del pedido</span>
-                <strong>
-                  {PaymentUtils.getMoney(pageSummary?.order.grandTotal ?? 0)}
-                </strong>
-              </div>
-              <div className={styles.sideRow}>
-                <span className={styles.sideLabel}>Total pagado</span>
-                <strong>
-                  {PaymentUtils.getMoney(pageSummary?.order.amountPaid ?? 0)}
-                </strong>
-              </div>
-              <div className={`${styles.sideRow} ${styles.sideRowTotal}`}>
-                <span className={styles.sideLabel}>Saldo pendiente</span>
-                <strong>
-                  {PaymentUtils.getMoney(pageSummary?.order.amountPending ?? 0)}
-                </strong>
-              </div>
-              <div className={styles.statusBox}>
-                <p className={styles.sideLabel}>Estado financiero</p>
-                <p className={styles.statusValue}>
-                  {PaymentUtils.paymentStatus(
-                    pageSummary?.order.financialState ?? 0,
-                  )}
-                </p>
-                <p
-                  className={`${styles.sideLabel} ${styles.statusLabelSpaced}`}
-                >
-                  Estado de entrega
-                </p>
-                <p className={styles.statusValue}>
-                  {PaymentUtils.paymentDeliveryState(
-                    pageSummary?.order.deliveryState ?? 0,
-                  )}
-                </p>
-              </div>
-
-              {pageSummary && pageSummary.order.amountPending !== 0 && (
-                <button
-                  type="button"
-                  className={`${styles.button} ${styles.buttonPrimary} ${styles.buttonFull}`}
-                  onClick={() => setShowPaymentForm(!showPaymentForm)}
-                >
-                  <FaPlus className={styles.iconLeft} />
-                  Realizar pago
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        {pageSummary && (
+          <MemberPaymentGrid
+            details={pageSummary.details}
+            order={pageSummary.order}
+            showPaymentForm={showPaymentForm}
+            setShowPaymentForm={() => setShowPaymentForm(!showPaymentForm)}
+            openConfirmDeliveryModal={openConfirmDeliveryModal}
+            openShowRevertDeliveryModal={openShowRevertDeliveryModal}
+          />
+        )}
 
         {/* Formulario completo de pago */}
         {showPaymentForm && (
@@ -732,73 +615,8 @@ export const PaymentControlPage = () => {
         )}
 
         {/* Historial de pagos */}
-        {pageSummary && pageSummary.paymentHistory.length > 0 && (
-          <div className={styles.card}>
-            <h2 className={`${styles.cardTitle} ${styles.formTitle}`}>
-              Historial de pagos
-            </h2>
-            <div>
-              {pageSummary.paymentHistory.map((payment) => (
-                <div key={payment.id} className={styles.historyRow}>
-                  <div>
-                    <p className={styles.historyMain}>#{payment.numeroPago}</p>
-                    <p className={styles.historyMain}>
-                      {DateUtils.formatDate(payment.fechaPagado)} · Pago de{" "}
-                      {PaymentUtils.getMoney(payment.montoPagado)}
-                    </p>
-                    <p className={styles.historyMeta}>
-                      Efectivo recibido:{" "}
-                      {PaymentUtils.getMoney(payment.efectivoRecibido)} ·
-                      Vuelto: {PaymentUtils.getMoney(payment.vuelto)}
-                    </p>
-                    <p className={styles.historyMeta}>
-                      {PaymentUtils.describeCash(payment.details)}
-                    </p>
-                  </div>
-                  <strong>{PaymentUtils.getMoney(payment.montoPagado)}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Vista previa del estado de cuenta (maqueta) */}
-        {showStatement && (
-          <div
-            className={styles.overlay}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Vista previa del estado de cuenta"
-          >
-            <div className={styles.modal}>
-              <div className={styles.modalHeader}>
-                <h2 className={styles.cardTitle}>
-                  Vista previa del estado de cuenta
-                </h2>
-                <div className={styles.modalActions}>
-                  <button
-                    type="button"
-                    className={`${styles.button} ${styles.buttonOutline}`}
-                  >
-                    <FaDownload className={styles.iconLeft} />
-                    Descargar PDF
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.button} ${styles.buttonOutline}`}
-                    onClick={() => setShowStatement(false)}
-                  >
-                    Cerrar
-                  </button>
-                </div>
-              </div>
-              <iframe
-                title="Estado de cuenta de uniforme"
-                className={styles.iframe}
-                srcDoc="<body style='font-family:sans-serif;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100vh;margin:0'>Aquí se mostraría el PDF del estado de cuenta.</body>"
-              />
-            </div>
-          </div>
+        {pageSummary && (
+          <MemberPaymentHistory paymentHistory={pageSummary.paymentHistory} />
         )}
       </div>
     </>
