@@ -130,12 +130,12 @@
 }
 
 .row + .row {
-  border-top: 1px solid #f3f4f6; /* divide-y divide-gray-100 */
+  border-top: 1px solid #f3f4f6;
 }
 
 @media (min-width: 1024px) {
   .row {
-    grid-template-columns: 1.5fr 1fr 1fr auto; /* lg:grid-cols-[1.5fr_1fr_1fr_auto] */
+    grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
     align-items: center;
   }
 }
@@ -173,4 +173,88 @@
   font-size: 0.75rem;
   line-height: 1rem;
   color: #6b7280;
+}
+
+.uniformButtons {
+  padding: 8px 1rem;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #d3d3d3;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #f7f7f7;
+  }
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+
+.pageInfo {
+  font-size: 14px;
+  color: #6b7280;
+  min-width: 130px;
+  text-align: center;
+}
+
+.pageInfo strong {
+  color: #1f2937;
+}
+
+.pageButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.pageButton:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.pageButton:focus-visible {
+  outline: 2px solid #1f2937;
+  outline-offset: 2px;
+}
+
+.pageButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    gap: 8px;
+  }
+
+  .pageInfo {
+    order: -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pageButton {
+    flex: 1;
+    justify-content: center;
+  }
 }

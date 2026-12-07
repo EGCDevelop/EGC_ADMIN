@@ -16,11 +16,21 @@ type OrderSummarySliceDataList = {
   data: OrderSummary[];
 };
 
+type FetchOrderByInstructorsDTO = {
+  ok: boolean;
+  list: OrderByInstructorsDTO[];
+  page: number;
+  pageSize: number;
+  totalRows: number;
+  totalPages: number;
+};
+
 interface OrderSlice {
   isLoadingOrderSlice: boolean;
   dataListOrderSlice?: OrderSliceDataList | null;
   dataSummaryListOrderSlice?: OrderSummarySliceDataList | null;
-  dataListOrderByInstructor: OrderByInstructorsDTO[];
+  //dataListOrderByInstructor: OrderByInstructorsDTO[];
+  dataListOrderByInstructor: FetchOrderByInstructorsDTO | null;
   orderCreated: boolean;
   stateUpdateDeliveryImplement: boolean;
   confirmRevertDelivery: boolean;
@@ -31,7 +41,7 @@ const initialState: OrderSlice = {
   isLoadingOrderSlice: false,
   dataListOrderSlice: null,
   dataSummaryListOrderSlice: null,
-  dataListOrderByInstructor: [],
+  dataListOrderByInstructor: null,
   orderCreated: false,
   stateUpdateDeliveryImplement: false,
   confirmRevertDelivery: false,
@@ -67,7 +77,7 @@ export const orderSlice = createSlice({
 
     onSetDataListOrderByInstructor: (
       state,
-      action: PayloadAction<OrderByInstructorsDTO[]>,
+      action: PayloadAction<FetchOrderByInstructorsDTO | null>,
     ) => {
       state.isLoadingOrderSlice = false;
       state.dataListOrderByInstructor = action.payload;

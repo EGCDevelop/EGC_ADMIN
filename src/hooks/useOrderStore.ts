@@ -91,8 +91,6 @@ export const useOrderStore = () => {
       const result = await response.json();
 
       if (!response.ok || !result.ok) {
-        //console.log("Detalle del 400:", result);
-        console.log(JSON.stringify(result.errors, null, 2));
         dispatch(
           onErrorOrderSlice(result.message ?? `Error al crear pedido ...`),
         );
@@ -230,12 +228,17 @@ export const useOrderStore = () => {
     like?: string,
     squadId?: number,
     deliveryState: number = 0,
+    page: number = 1,
+    pageSize: number = 10
   ) => {
     dispatch(onLoadingOrderSlice());
     try {
       const queryParams = new URLSearchParams();
 
       queryParams.append("deliveryState", deliveryState.toString());
+      queryParams.append("page", page.toString());
+      queryParams.append("pageSize", pageSize.toString());
+
       if (like) queryParams.append("like", like);
 
       if (user!.rol === 1) {
@@ -271,7 +274,7 @@ export const useOrderStore = () => {
         return;
       }
 
-      dispatch(onSetDataListOrderByInstructor(data.list));
+      dispatch(onSetDataListOrderByInstructor(data));
     } catch (error) {
       dispatch(onErrorOrderSlice((error as Error).message));
     }

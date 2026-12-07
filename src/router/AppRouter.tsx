@@ -66,6 +66,7 @@ export const AppRouter = () => {
               <>
                 <Route index element={<Navigate to="/profile" />} />
                 <Route path="usuarios" element={<MemberPage />} />
+                <Route path="inspection" element={<UniformInspectionPage />} />
                 <Route path="instructors" element={<InstructorsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="implements" element={<ImplementsPage />} />

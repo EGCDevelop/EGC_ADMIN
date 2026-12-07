@@ -525,7 +525,7 @@ export const MemberPage = () => {
                       <button
                         type="button"
                         onClick={() =>
-                          navigate(`/uniformOrders/${data.intIdIntegrante}`)
+                          navigate(`/paymentControl/${data.intIdIntegrante}`)
                         }
                       >
                         <FaCube /> Uniforme
