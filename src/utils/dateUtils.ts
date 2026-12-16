@@ -19,6 +19,19 @@ class DateUtils {
     }).format(date);
   };
 
+  /** Recibe una fecha tipo string sin fecha por ejemolo 2026-12-16 */
+  public static formatDateWithoutTime = (dateString: string): string => {
+    const [year, month, day] = dateString.split("-").map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+    return new Intl.DateTimeFormat("es-ES", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(date);
+  };
+
   public static formatDateYYYYMMDD = (
     date: Date | string | null,
     separator: "-" | "/" = "/",

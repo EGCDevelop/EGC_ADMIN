@@ -3,6 +3,7 @@ import { FaTools } from "react-icons/fa";
 import {
   FaBiohazard,
   FaBox,
+  FaCashRegister,
   FaChartSimple,
   FaHammer,
   FaUserGroup,
@@ -28,6 +29,9 @@ const instructorsPage = lazy(
 const implementsPage = lazy(() => import("../pages/implements/ImplementsPage"));
 const uniformInspectionPage = lazy(
   () => import("../pages/inspection/UniformInspectionPage"),
+);
+const cashRegisterClosing = lazy(
+  () => import("../pages/cashRegisterClosing/CashRegisterClosing"),
 );
 
 export const routes: Route[] = [
@@ -70,6 +74,14 @@ export const routes: Route[] = [
     name: "Implementos",
     icon: <FaHammer className="icon" />,
     roles: [1, 2],
+  },
+  {
+    to: "/cashRegisterClosing",
+    path: "cashRegisterClosing",
+    component: cashRegisterClosing,
+    name: "Cierre Caja",
+    icon: <FaCashRegister className="icon" />,
+    roles: [1],
   },
   {
     to: "/profile",

@@ -14,6 +14,8 @@ import { UniformOrdersPage } from "../pages/closet/UniformOrdersPage";
 import { PaymentControlPage } from "../pages/closet/PaymentControlPage";
 import ImplementsPage from "../pages/implements/ImplementsPage";
 import UniformInspectionPage from "../pages/inspection/UniformInspectionPage";
+import CashRegisterClosing from "../pages/cashRegisterClosing/CashRegisterClosing";
+import { CashRegisterClosingDetail } from "../pages/cashRegisterClosing/CashRegisterClosingDetail";
 
 export const AppRouter = () => {
   const { status, user, checkAuth } = useAuthStore();
@@ -57,6 +59,14 @@ export const AppRouter = () => {
                   path="paymentControl/:orderId?"
                   element={<PaymentControlPage />}
                 />
+                <Route
+                  path="cashRegisterClosing"
+                  element={<CashRegisterClosing />}
+                />
+                <Route
+                  path="cashRegisterClosingDetail/:date"
+                  element={<CashRegisterClosingDetail />}
+                />
                 <Route path="/*" element={<Navigate to="/dashboard" />} />
               </>
             )}
@@ -70,6 +80,14 @@ export const AppRouter = () => {
                 <Route path="instructors" element={<InstructorsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="implements" element={<ImplementsPage />} />
+                <Route
+                  path="uniformOrders/:userId?"
+                  element={<UniformOrdersPage />}
+                />
+                <Route
+                  path="paymentControl/:orderId?"
+                  element={<PaymentControlPage />}
+                />
                 <Route path="/*" element={<Navigate to="/profile" />} />
               </>
             )}

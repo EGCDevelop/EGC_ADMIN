@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 
 export const useForm = <T>(initState: T) => {
   const [formData, setFormData] = useState<T>(initState);
@@ -31,9 +31,9 @@ export const useForm = <T>(initState: T) => {
     }));
   };
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData({ ...initState });
-  };
+  }, [initState]);
 
   const isValidCellPhone = (phone: string): boolean => {
     const regex = /^\d{8}$/;

@@ -1,0 +1,477 @@
+/* =====================================================
+   Mobile first
+   Base: móvil · 768px: tablet · 1024px: escritorio
+   ===================================================== */
+
+/* ---------- Página y encabezado ---------- */
+.page {
+  max-width: 85rem;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.containerHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  background-color: #fff;
+}
+
+.containerActionButton {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.475rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.closeCashButton {
+  width: 100%;
+  padding: 0.8rem 1.1rem;
+  border-radius: 10px;
+}
+
+.active,
+.inactive {
+  font-size: 1.2rem;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+}
+
+.active {
+  color: #155dfc;
+}
+
+.inactive {
+  color: #dc2626;
+}
+
+.row {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.statLabel {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-transform: uppercase;
+}
+
+.statValue {
+  font-size: 1.575rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* ---------- Contenedor y tarjetas de sección ---------- */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.sectionHeader {
+  margin-bottom: 18px;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.sectionHeader p {
+  margin: 5px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* ---------- Conciliación por usuario ---------- */
+.userGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.userCard {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+}
+
+.userCardPending {
+  border: 1px solid #7e1c1c;
+  box-shadow: 0px 0px 4px 0 #8d3636;
+}
+
+.userHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.userHeader h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.userId {
+  margin: 5px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.userInfo {
+  margin: 10px 0 0;
+  color: #4b5563;
+  font-size: 13px;
+}
+
+.expected {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.expected span {
+  color: #9ca3af;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.expected strong {
+  display: block;
+  margin-top: 5px;
+  color: #111827;
+  font-size: 18px;
+}
+
+.denominations {
+  margin-top: 12px;
+}
+
+.denominationRow {
+  display: grid;
+  grid-template-columns: 1fr 75px 80px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 13px;
+}
+
+.denomination {
+  font-weight: 600;
+  color: #374151;
+}
+
+.denominationRow input,
+.searchInput {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  outline: none;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+}
+
+.denominationRow input:focus,
+.searchInput:focus {
+  border-color: #64748b;
+  box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.12);
+}
+
+.amount {
+  color: #374151;
+  font-weight: 600;
+}
+
+.textRight {
+  text-align: right !important;
+}
+
+.userTotals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 16px 0;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.userTotals span {
+  display: block;
+  margin-bottom: 5px;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.userTotals strong {
+  color: #111827;
+  font-size: 13px;
+}
+
+.observations {
+  padding: 1rem 0;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.observations > strong {
+  color: #111827;
+  font-size: 15px;
+}
+
+.observations > span {
+  margin-top: auto;  
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.closeCashRegister {
+  background-color: #d1d5db;
+  padding: 7px 1.4rem;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 0 7px 0px #d1d5db;
+  }
+}
+
+/* Estados de la conciliación */
+.statusSuccess {
+  color: #15803d !important;
+}
+
+.statusWarning {
+  color: #b45309 !important;
+}
+
+.statusDanger {
+  color: #dc2626 !important;
+}
+
+/* ---------- Detalle de pagos y tablas ---------- */
+.details {
+  margin-top: 16px;
+}
+
+.details summary {
+  cursor: pointer;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.details summary:hover {
+  color: #111827;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+th {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #374151;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- Pagos incluidos en la caja ---------- */
+.paymentsHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.paymentsHeader .sectionHeader {
+  margin-bottom: 0;
+}
+
+.searchInput {
+  max-width: 100%;
+}
+
+.containerActionCashClosingButtons {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+.saveCashClosing,
+.closeCashClosing {
+  padding: 1rem;
+  width: 50%;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.saveCashClosing {
+  background-color: #000;
+  color: #fff;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.94);
+  }
+}
+
+.closeCashClosing {
+  background-color: rgb(240, 241, 245);
+
+  &:hover {
+    background-color: rgb(224, 228, 235);
+  }
+}
+
+/* =====================================================
+   Tablet · 768px
+   ===================================================== */
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .userHeader {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .expected {
+    text-align: right;
+  }
+
+  .denominationRow {
+    grid-template-columns: 1fr 90px 90px;
+    gap: 12px;
+  }
+
+  .userTotals {
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .paymentsHeader {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .searchInput {
+    max-width: 280px;
+  }
+}
+
+/* =====================================================
+   Escritorio · 1024px
+   ===================================================== */
+@media (min-width: 1024px) {
+  .containerHeader {
+    padding: 2rem;
+  }
+
+  .containerActionButton {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .title {
+    font-size: 1.575rem;
+  }
+
+  .eyebrow {
+    font-size: 0.975rem;
+  }
+
+  .closeCashButton {
+    width: auto;
+    padding: 0.7rem 2rem;
+    border-radius: 10px;
+  }
+
+  .row {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .userGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
