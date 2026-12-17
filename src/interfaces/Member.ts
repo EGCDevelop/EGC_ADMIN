@@ -24,6 +24,36 @@ interface Member {
   tipoLinea?: number | null;
   encargadoLinea?: number | null;
   categoria: number;
+  fechaNacimiento?: string | null;
 }
+
+export const MEMBER_INIT_DATA: Member = {
+  idIntegrante: 0,
+  nombres: "",
+  apellidos: "",
+  edad: 1,
+  telefono: "",
+  idEstablecimiento: 0,
+  establecimientoNombre: "",
+  idCarrera: 0,
+  carreraNombre: "",
+  idGrado: 0,
+  gradoNombre: "",
+  seccion: "",
+  idEscuadra: 0,
+  idPuesto: 8,
+  esNuevo: 3,
+  usuario: "",
+  estadoIntegrante: 1,
+  nombreEncargado: "",
+  telefonoEncargado: "",
+  complicacionMedica: 2,
+  descripcionComplicacionMedica: "",
+  perteneceALinea: 2,
+  encargadoLinea: null,
+  tipoLinea: null,
+  categoria: 2,
+  fechaNacimiento: null
+};
 
 export default Member;

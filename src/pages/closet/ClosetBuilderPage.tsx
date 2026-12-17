@@ -98,10 +98,6 @@ export const ClosetBuilderPage = () => {
     markDirty();
   };
 
-  const goBack = () => {
-    navigate(-1);
-  };
-
   const saveCloset = () => {
     UpdateCloset(closetItems);
 
@@ -216,7 +212,7 @@ export const ClosetBuilderPage = () => {
             <button
               type="button"
               className={`${styles.button} ${styles.buttonOutline}`}
-              onClick={goBack}
+              onClick={() => navigate(-1)}
             >
               <FaArrowLeft className={styles.iconLeft} />
               Volver
@@ -344,7 +340,7 @@ export const ClosetBuilderPage = () => {
           <button
             type="button"
             className={`${styles.button} ${styles.buttonOutline}`}
-            onClick={goBack}
+            onClick={() => navigate(-1)}
           >
             Cancelar
           </button>

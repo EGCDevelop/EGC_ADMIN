@@ -26,7 +26,7 @@ import Utils from "../../utils/Utils";
 import { useForm } from "../../hooks/useForm";
 import { useMemberStore } from "../../hooks/useMemberStore";
 import { useDebounce } from "../../hooks/useDebounce";
-import MemberDTO from "../../interfaces/MemberDTO";
+import MemberDTO, { MEMBERDTO_INIT_FORM } from "../../interfaces/MemberDTO";
 import "./styles/member-page.css";
 import { exportMembersToExcel } from "../../utils/exportMembersToExcel";
 import JSZip from "jszip";
@@ -43,37 +43,6 @@ interface DataFilter {
   position: number;
   isNew: number;
 }
-
-const resetMemberData: MemberDTO = {
-  intIdIntegrante: 0,
-  intNombres: "",
-  intApellidos: "",
-  intEdad: 1,
-  intTelefono: "",
-  intestIdEstablecimiento: 0,
-  estNombreEstablecimiento: "",
-  intEstablecimientoNombre: "",
-  intcarIdCarrera: 0,
-  carNombreCarrera: "",
-  intCarreraNombre: "",
-  intgraIdGrado: 0,
-  graNombreGrado: "",
-  intGradoNombre: "",
-  intSeccion: "",
-  intescIdEscuadra: 0,
-  escNombre: "",
-  intEsNuevo: 3,
-  intNombreEncargado: "",
-  intTelefonoEncargado: "",
-  intEstadoIntegrante: 1,
-  intpuIdPuesto: 8,
-  puNombre: "",
-  intUsuario: "",
-  complicacionMedica: 2,
-  descripcionComplicacionMedica: "",
-  perteneceALinea: 2,
-  categoria: 2,
-};
 
 export const MemberPage = () => {
   const navigate = useNavigate();
@@ -103,7 +72,7 @@ export const MemberPage = () => {
   } = useGeneralStore();
   const [openModal, setOpenModal] = useState<boolean>(false);
   const [memberDataUpdate, setMemberDataUpdate] =
-    useState<MemberDTO>(resetMemberData);
+    useState<MemberDTO>(MEMBERDTO_INIT_FORM);
   const [openCancelModal, setOpenCancelModal] = useState<boolean>(false);
   const { formData, onChange, onSelectChange } = useForm<DataFilter>({
     name: "",
@@ -373,7 +342,7 @@ export const MemberPage = () => {
               type="button"
               className="member-page-add-button"
               onClick={() => {
-                setMemberDataUpdate(resetMemberData);
+                setMemberDataUpdate(MEMBERDTO_INIT_FORM);
                 setOpenModal(true);
               }}
             >

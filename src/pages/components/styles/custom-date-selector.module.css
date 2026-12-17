@@ -1,0 +1,409 @@
+.container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+/* Input */
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+}
+
+.required {
+  color: #dc2626;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d4d4d4;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  outline: none;
+}
+
+.inputWrapper:hover {
+  border-color: #737373;
+}
+
+.inputWrapper:focus-visible {
+  border-color: #404040;
+  box-shadow: 0 0 0 3px rgba(64, 64, 64, 0.12);
+}
+
+.textValue {
+  font-size: 14px;
+  color: #262626;
+}
+
+.placeholder {
+  font-size: 14px;
+  color: #a3a3a3;
+}
+
+.calendarIcon {
+  flex-shrink: 0;
+  color: #525252;
+}
+
+.disabled {
+  background: #f5f5f5;
+  border-color: #e5e5e5;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.disabled:hover {
+  border-color: #e5e5e5;
+}
+
+.inputError {
+  border-color: #dc2626;
+}
+
+.errorText {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+/* Modal backdrop */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+  animation: fadeIn 0.2s ease;
+}
+
+/* Modal */
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(650px, 90vh);
+  padding: 24px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: modalIn 0.2s ease;
+}
+
+.small {
+  max-width: 340px;
+}
+
+.medium {
+  max-width: 440px;
+}
+
+.large {
+  max-width: 560px;
+}
+
+/* Modal header */
+
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.modalTitle {
+  margin: 0;
+  color: #171717;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.modalSubtitle {
+  margin: 5px 0 0;
+  color: #737373;
+  font-size: 13px;
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  color: #737373;
+  background: #f5f5f5;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.closeButton:hover {
+  color: #171717;
+  background: #e5e5e5;
+}
+
+/* Three selectors */
+
+.selectorContainer {
+  display: grid;
+  grid-template-columns: 0.8fr 1.5fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.selectorColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+
+.selectorLabel {
+  color: #737373;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.selectorList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 210px;
+  padding: 0 4px;
+  gap: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d4 transparent;
+  border-radius: 8px;
+  background: #fafafa;
+  scroll-behavior: auto;
+}
+
+.selectorList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.selectorList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.selectorList::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 10px;
+}
+
+.selectorItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  flex-shrink: 0;
+  padding: 6px 3px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #737373;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.selectorItem:hover {
+  color: #171717;
+  background: #e5e5e5;
+}
+
+.selectedItem {
+  color: #ffffff !important;
+  background: #171717 !important;
+  border-color: #171717;
+  font-weight: 600;
+}
+
+/* Selected date */
+
+.selectedDate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.selectedDateLabel {
+  color: #737373;
+  font-size: 12px;
+}
+
+.selectedDate strong {
+  color: #171717;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Footer buttons */
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancelButton,
+.confirmButton {
+  min-width: 100px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.cancelButton {
+  color: #404040;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+}
+
+.cancelButton:hover {
+  background: #f5f5f5;
+  border-color: #a3a3a3;
+}
+
+.confirmButton {
+  color: #ffffff;
+  border: 1px solid #171717;
+  background: #171717;
+}
+
+.confirmButton:hover {
+  background: #404040;
+  border-color: #404040;
+}
+
+.cancelButton:focus-visible,
+.confirmButton:focus-visible,
+.closeButton:focus-visible,
+.selectorItem:focus-visible {
+  outline: 2px solid #737373;
+  outline-offset: 2px;
+}
+
+/* Animations */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+  .backdrop {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 18px;
+    max-height: 85vh;
+  }
+
+  .selectorContainer {
+    gap: 6px;
+  }
+
+  .selectorList {
+    height: 190px;
+    padding: 0 3px;
+  }
+
+  .selectorItem {
+    font-size: 12px;
+  }
+
+  .selectedDate {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .modalFooter {
+    width: 100%;
+  }
+
+  .cancelButton,
+  .confirmButton {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .modal {
+    animation: none;
+  }
+
+  .selectorList {
+    scroll-behavior: auto;
+  }
+}

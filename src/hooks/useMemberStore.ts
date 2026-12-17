@@ -81,6 +81,7 @@ export const useMemberStore = () => {
             const jsonData = {
                 firstName: data.nombres,
                 lastName: data.apellidos,
+                dateBirth: data.fechaNacimiento,
                 age: data.edad ?? 0,
                 cellPhone: data.telefono,
                 squadId: data.idEscuadra,
@@ -153,6 +154,7 @@ export const useMemberStore = () => {
                 isActive: data.estadoIntegrante,
                 isAncient: data.esNuevo === 3 ? 1 : 0,
                 age: data.edad ?? 0,
+                dateBirth: data.fechaNacimiento,
 
                 establecimientoId: data.idEstablecimiento,
                 anotherEstablishment: data.establecimientoNombre,

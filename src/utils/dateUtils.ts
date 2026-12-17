@@ -75,9 +75,18 @@ class DateUtils {
   public static dateSerializer = (
     date: string | null | undefined,
   ): string | null => {
+
     if (!date) return null;
 
-    return (date as unknown as string) !== "0001-01-01T00:00:00" ? date : null;
+    if ((date as unknown as string) === "0001-01-01T00:00:00") {
+      return null;
+    }
+
+    if ((date as unknown as string) === "0001-01-01") {
+      return null;
+    }
+
+    return date;
   };
 
   public static toIsoDate = (value: string): string => {
@@ -86,6 +95,22 @@ class DateUtils {
 
     const [day, month, year] = value.split("/");
     return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  };
+
+  /**
+   * Metodo para devolver una fecha con el formato dd/MM/YYYY (28/08/1997)
+   *
+   * Debe enviarse una fecha con el formato YYYY-MM-dd (1997-08-28)
+   *
+   * Recibe y devuelve un String
+   * */
+  public static parseDateFormatDDMMYYYY = (date: string): string => {
+    const [year, month, day] = date.split("-").map(Number);
+
+    const formattedDay = String(day).padStart(2, "0");
+    const formattedMonth = String(month).padStart(2, "0");
+
+    return `${formattedDay}/${formattedMonth}/${year}`;
   };
 }
 

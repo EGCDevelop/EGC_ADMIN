@@ -368,29 +368,27 @@ export const PaymentControlPage = () => {
   return (
     <>
       {(isLoadingPaymentSlice || isLoadingOrderSlice) && <CustomLoader />}
-      {showConfirmDelivery && (
-        <CustomModal
-          isOpen
-          onClose={() => setShowConfirmDelivery(false)}
-          size="small"
-          title="Confirmación de acción"
-          showCloseButton
-          closeOnOverlayClick
-        >
-          <div className={styles.containerBodyDeliveryModal}>
-            <span>
-              ¿Está seguro de entregar el implemento?{" "}
-              <strong>{detailConfirmDelivery?.nombre}</strong>
-            </span>
-            <div className={styles.containerConfirmDeliveryButtons}>
-              <button onClick={onConfirmDelivery}>Aceptar</button>
-              <button onClick={() => setShowConfirmDelivery(false)}>
-                Cancelar
-              </button>
-            </div>
+      <CustomModal
+        isOpen={showConfirmDelivery}
+        onClose={() => setShowConfirmDelivery(false)}
+        size="small"
+        title="Confirmación de acción"
+        showCloseButton
+        closeOnOverlayClick
+      >
+        <div className={styles.containerBodyDeliveryModal}>
+          <span>
+            ¿Está seguro de entregar el implemento?{" "}
+            <strong>{detailConfirmDelivery?.nombre}</strong>
+          </span>
+          <div className={styles.containerConfirmDeliveryButtons}>
+            <button onClick={onConfirmDelivery}>Aceptar</button>
+            <button onClick={() => setShowConfirmDelivery(false)}>
+              Cancelar
+            </button>
           </div>
-        </CustomModal>
-      )}
+        </div>
+      </CustomModal>
 
       <CustomModal
         title="Confirmación de acción"

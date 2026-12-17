@@ -11,9 +11,11 @@ import { useMemberStore } from "../../../hooks/useMemberStore";
 import { CustomAlert } from "../../components/CustomAlert";
 import { CustomTextarea } from "../../components/CustomTextarea";
 import ComboboxData from "../../../interfaces/ComboboxData";
-import Member from "../../../interfaces/Member";
-import Utils from "../../../utils/Utils";
+import Member, { MEMBER_INIT_DATA } from "../../../interfaces/Member";
 import MemberDTO from "../../../interfaces/MemberDTO";
+import { CustomDateSelector } from "../../components/CustomDateSelector";
+import DateUtils from "../../../utils/dateUtils";
+import Utils from "../../../utils/Utils";
 import "../styles/member-modal.css";
 
 interface Props {
@@ -33,37 +35,28 @@ const states: ComboboxData[] = [
 ];
 
 export const MemberModal = ({ member, onClose }: Props) => {
-  const { isLoadingGeneralSlice, establishmentList, careerList, squadsList,
-    positionList, degreesList, errorMessage, GetEstablishment, GetCareer, GetSquads,
-    GetPosition, GetDegrees } = useGeneralStore();
-  const { isLoadingMemberSlice, errorMemberSliceMessage, InsertMember, UpdateMember } = useMemberStore();
-  const { formData, setFormData, onChange, onSelectChange, onTextAreaChange } = useForm<Member>({
-    idIntegrante: 0,
-    nombres: "",
-    apellidos: "",
-    edad: 1,
-    telefono: "",
-    idEstablecimiento: 0,
-    establecimientoNombre: "",
-    idCarrera: 0,
-    carreraNombre: "",
-    idGrado: 0,
-    gradoNombre: "",
-    seccion: "",
-    idEscuadra: 0,
-    idPuesto: 8,
-    esNuevo: 3,
-    usuario: "",
-    estadoIntegrante: 1,
-    nombreEncargado: "",
-    telefonoEncargado: "",
-    complicacionMedica: 2,
-    descripcionComplicacionMedica: "",
-    perteneceALinea: 2,
-    encargadoLinea: null,
-    tipoLinea: null,
-    categoria: 2
-  });
+  const {
+    isLoadingGeneralSlice,
+    establishmentList,
+    careerList,
+    squadsList,
+    positionList,
+    degreesList,
+    errorMessage,
+    GetEstablishment,
+    GetCareer,
+    GetSquads,
+    GetPosition,
+    GetDegrees,
+  } = useGeneralStore();
+  const {
+    isLoadingMemberSlice,
+    errorMemberSliceMessage,
+    InsertMember,
+    UpdateMember,
+  } = useMemberStore();
+  const { formData, setFormData, onChange, onSelectChange, onTextAreaChange } =
+    useForm<Member>(MEMBER_INIT_DATA);
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [showOtherEstablishment, setShowOtherEstablishment] =
@@ -78,6 +71,40 @@ export const MemberModal = ({ member, onClose }: Props) => {
     message: string;
     status: "success" | "error";
   } | null>(null);
+
+  const calculateEge = (date: string) => {
+    if (!date) return null;
+
+    const [day, month, year] = date.split("/").map(Number);
+
+    const birthDate = new Date(year, month - 1, day);
+
+    if (
+      birthDate.getDate() !== day ||
+      birthDate.getMonth() !== month - 1 ||
+      birthDate.getFullYear() !== year
+    ) {
+      return null;
+    }
+
+    const today = new Date();
+
+    let age = today.getFullYear() - year;
+
+    const hasHadBirthday =
+      today.getMonth() > month - 1 ||
+      (today.getMonth() === month - 1 && today.getDate() >= day);
+
+    if (!hasHadBirthday) {
+      age--;
+    }
+
+    setFormData({
+      ...formData,
+      edad: age,
+      fechaNacimiento: date,
+    });
+  };
 
   useEffect(() => {
     GetEstablishment();
@@ -99,11 +126,14 @@ export const MemberModal = ({ member, onClose }: Props) => {
       newErrors.apellidos = "El apellido es obligatorio";
     }
 
+    if (!formData.fechaNacimiento?.trim()) {
+      newErrors.fechaNacimiento = "Ingresa una fecha";
+    }
+
     if (!formData.telefono.trim()) {
       newErrors.telefono = "El teléfono es obligatorio";
     }
 
-    // TODO: Esto debe cambiar cuando ya conecte con DB
     if (formData.idEstablecimiento === 0)
       newErrors.idEstablecimiento = "Seleccione un establecimiento";
 
@@ -144,7 +174,6 @@ export const MemberModal = ({ member, onClose }: Props) => {
       newErrors.telefonoEncargado = "El teléfono del encargado es obligatorio";
     }
 
-
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length > 0) {
@@ -163,12 +192,20 @@ export const MemberModal = ({ member, onClose }: Props) => {
 
   useEffect(() => {
     if (member && member.intIdIntegrante !== 0) {
-      const autoSelectLine = [6, 7, 8, 9, 10].includes(member.intescIdEscuadra) ? 1 : [4, 5].includes(member.intescIdEscuadra) ? 3 : [3].includes(member.intescIdEscuadra) ? 2 : 0;
-
+      const autoSelectLine = [6, 7, 8, 9, 10].includes(member.intescIdEscuadra)
+        ? 1
+        : [4, 5].includes(member.intescIdEscuadra)
+          ? 3
+          : [3].includes(member.intescIdEscuadra)
+            ? 2
+            : 0;
       setFormData({
         idIntegrante: member.intIdIntegrante,
         nombres: member.intNombres || "",
         apellidos: member.intApellidos || "",
+        fechaNacimiento: DateUtils.dateSerializer(member.fechaNacimiento!)
+          ? DateUtils.parseDateFormatDDMMYYYY(member.fechaNacimiento!)
+          : null,
         edad: member.intEdad || 1,
         telefono: member.intTelefono || "",
         idEstablecimiento: member.intestIdEstablecimiento || 0,
@@ -186,53 +223,53 @@ export const MemberModal = ({ member, onClose }: Props) => {
         nombreEncargado: member.intNombreEncargado || "",
         telefonoEncargado: member.intTelefonoEncargado || "",
         complicacionMedica: member.complicacionMedica ?? 2,
-        descripcionComplicacionMedica: member.descripcionComplicacionMedica || "",
+        descripcionComplicacionMedica:
+          member.descripcionComplicacionMedica || "",
         perteneceALinea: member.perteneceALinea,
         tipoLinea: member.tipoLinea === 0 ? autoSelectLine : member.tipoLinea,
         encargadoLinea: member.encargadoLinea === 0 ? 2 : member.encargadoLinea,
-        categoria: member.categoria
+        categoria: member.categoria,
       });
     }
   }, [member]);
-
 
   useEffect(() => {
     if (errorMessage) {
       setAlert({
         title: "Error",
         message: errorMessage,
-        status: "error"
-      })
+        status: "error",
+      });
     }
-  }, [errorMessage])
+  }, [errorMessage]);
 
   useEffect(() => {
     if (errorMemberSliceMessage) {
       setAlert({
         title: "Error",
         message: errorMemberSliceMessage,
-        status: "error"
-      })
+        status: "error",
+      });
     }
-  }, [errorMessage])
+  }, [errorMessage]);
 
   return (
     <>
-      {
-        (isLoadingGeneralSlice || isLoadingMemberSlice) && <CustomLoader />
-      }
-      {
-        alert && <CustomAlert
+      {(isLoadingGeneralSlice || isLoadingMemberSlice) && <CustomLoader />}
+      {alert && (
+        <CustomAlert
           message={alert.message}
           title={alert.title}
           status={alert.status}
           onClose={() => setAlert(null)}
         />
-      }
+      )}
       <div className="container-main-member-modal">
         <div className="content-member-modal">
           <div className="content-header-member-modal">
-            <strong>{formData.idIntegrante === 0 ? "Crear Usuario" : "Editar Usuario"}</strong>
+            <strong>
+              {formData.idIntegrante === 0 ? "Crear Usuario" : "Editar Usuario"}
+            </strong>
             <FaTimes className="icon" onClick={onClose} />
           </div>
 
@@ -245,9 +282,11 @@ export const MemberModal = ({ member, onClose }: Props) => {
               <div className="personal-info-member-modal">
                 <div className="qr-content-member-modal">
                   <span>Código QR</span>
-                  {
-                    formData.idIntegrante === 0 ? <FaQrcode className="icon" /> : <QRComponent data={formData.idIntegrante!.toString()} />
-                  }
+                  {formData.idIntegrante === 0 ? (
+                    <FaQrcode className="icon" />
+                  ) : (
+                    <QRComponent data={formData.idIntegrante!.toString()} />
+                  )}
                 </div>
                 <div className="personal-inputs-member-modal">
                   <span>Información Personal</span>
@@ -272,15 +311,31 @@ export const MemberModal = ({ member, onClose }: Props) => {
                     />
                   </div>
                   <div className="container-input-member-modal">
-                    <CustomInput
-                      name="edad"
-                      label="Edad"
-                      type="number"
+                    <CustomDateSelector
+                      name="fechaNacimiento"
+                      label="Fecha nacimiento"
+                      endYear={2026}
+                      startYear={2005}
+                      size="large"
+                      shoCalendarIcon={false}
                       request
-                      value={formData.edad!.toString()}
-                      onChange={onChange}
+                      maxYearIsCurrent
+                      value={formData.fechaNacimiento ?? ""}
+                      onChange={(value) => calculateEge(value)}
+                      errorMessage={errors.fechaNacimiento}
                     />
                   </div>
+                  {formData.edad! > 1 && (
+                    <div className="container-input-member-modal">
+                      <CustomInput
+                        name="edad"
+                        label="Edad"
+                        disabled
+                        value={formData.edad?.toString() ?? "0"}
+                      />
+                    </div>
+                  )}
+
                   <div className="container-input-member-modal">
                     <CustomInput
                       name="telefono"
@@ -300,15 +355,13 @@ export const MemberModal = ({ member, onClose }: Props) => {
                       value={formData.complicacionMedica ?? 2}
                       onChange={(e) => {
                         onSelectChange(e);
-                        setShowMedicalConditions(
-                          Number(e.target.value) === 1
-                        );
+                        setShowMedicalConditions(Number(e.target.value) === 1);
                       }}
                       request
                     />
                   </div>
-                  {
-                    (showMedicalConditions || formData.complicacionMedica === 1) &&
+                  {(showMedicalConditions ||
+                    formData.complicacionMedica === 1) && (
                     <div className="container-input-member-modal">
                       <CustomTextarea
                         key="descripcionComplicacionMedica"
@@ -320,8 +373,7 @@ export const MemberModal = ({ member, onClose }: Props) => {
                         request
                       />
                     </div>
-                  }
-
+                  )}
                 </div>
               </div>
               <div className="form-other-info">
@@ -341,13 +393,14 @@ export const MemberModal = ({ member, onClose }: Props) => {
                           onChange={(e) => {
                             onSelectChange(e);
                             setShowOtherEstablishment(
-                              Number(e.target.value) === 3
+                              Number(e.target.value) === 3,
                             );
                           }}
                           errorMessage={errors.idEstablecimiento}
                         />
                       </div>
-                      {(showOtherEstablishment || formData.idEstablecimiento === 3) && (
+                      {(showOtherEstablishment ||
+                        formData.idEstablecimiento === 3) && (
                         <div className="container-input-member-modal">
                           <CustomInput
                             name="establecimientoNombre"
@@ -488,44 +541,48 @@ export const MemberModal = ({ member, onClose }: Props) => {
                           value={formData.estadoIntegrante}
                         />
                       </div>
-                      {
-                        ![1, 2, 12, 13, 14, 15].includes(member.intescIdEscuadra) && member.intIdIntegrante !== 0 &&
-                        <div className="container-input-member-modal">
-                          <CustomSelect
-                            dataList={Utils.belongsLine()}
-                            name="perteneceALinea"
-                            label="Pertenece a línea?"
-                            request
-                            onChange={onSelectChange}
-                            value={formData.perteneceALinea}
-                          />
-                        </div>
-                      }
-                      {
-                        member.intIdIntegrante !== 0 && formData.perteneceALinea === 1 && <div className="container-input-member-modal">
-                          <CustomSelect
-                            dataList={Utils.typeLines()}
-                            name="tipoLinea"
-                            label="Línea"
-                            request
-                            disabled={formData.idEscuadra !== 11}
-                            onChange={onSelectChange}
-                            value={formData.tipoLinea ?? 0}
-                          />
-                        </div>
-                      }
-                      {
-                        member.intIdIntegrante !== 0 && formData.perteneceALinea === 1 && <div className="container-input-member-modal">
-                          <CustomSelect
-                            dataList={Utils.lineManager()}
-                            name="encargadoLinea"
-                            label="Encargado de Línea"
-                            request
-                            onChange={onSelectChange}
-                            value={formData.encargadoLinea ?? 2}
-                          />
-                        </div>
-                      }
+                      {![1, 2, 12, 13, 14, 15].includes(
+                        member.intescIdEscuadra,
+                      ) &&
+                        member.intIdIntegrante !== 0 && (
+                          <div className="container-input-member-modal">
+                            <CustomSelect
+                              dataList={Utils.belongsLine()}
+                              name="perteneceALinea"
+                              label="Pertenece a línea?"
+                              request
+                              onChange={onSelectChange}
+                              value={formData.perteneceALinea}
+                            />
+                          </div>
+                        )}
+                      {member.intIdIntegrante !== 0 &&
+                        formData.perteneceALinea === 1 && (
+                          <div className="container-input-member-modal">
+                            <CustomSelect
+                              dataList={Utils.typeLines()}
+                              name="tipoLinea"
+                              label="Línea"
+                              request
+                              disabled={formData.idEscuadra !== 11}
+                              onChange={onSelectChange}
+                              value={formData.tipoLinea ?? 0}
+                            />
+                          </div>
+                        )}
+                      {member.intIdIntegrante !== 0 &&
+                        formData.perteneceALinea === 1 && (
+                          <div className="container-input-member-modal">
+                            <CustomSelect
+                              dataList={Utils.lineManager()}
+                              name="encargadoLinea"
+                              label="Encargado de Línea"
+                              request
+                              onChange={onSelectChange}
+                              value={formData.encargadoLinea ?? 2}
+                            />
+                          </div>
+                        )}
                       <div className="container-input-member-modal">
                         <CustomSelect
                           dataList={Utils.categoryDataList()}
