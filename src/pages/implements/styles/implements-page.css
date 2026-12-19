@@ -1,3 +1,32 @@
+.implement-page-main-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  position: relative;
+}
+
+.implement-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.implement-page-header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.implement-page-header-content > strong {
+  font-size: clamp(1.9rem, 2.3vw, 2.3rem);
+  font-style: italic;
+}
+
+.implement-page-header-content > p {
+  font-size: clamp(1.1rem, 1.3vw, 1.3rem);
+  color: #4a5565;
+}
+
 .container-grid-implements {
   display: grid;
   grid-template-columns: repeat(1, 1fr);
@@ -84,6 +113,25 @@
   z-index: 10;
 }
 
+.implement-page-add-button {
+  padding: 1rem;
+  cursor: pointer;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.implement-page-add-button {
+  background-color: #000000;
+  color: #fff;
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  align-items: center;
+  gap: 10px;
+  z-index: 10;
+}
+
 .footer-card-implement {
   display: flex;
   justify-content: center;
@@ -106,12 +154,22 @@
 }
 
 @media screen and (min-width: 768px) {
+  .implement-page-header {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
   .container-grid-implements {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media screen and (min-width: 1024px) {
+  .implement-page-header-content:nth-child(2) {
+    flex-direction: row;
+    gap: 1rem;
+  }
+
   .create-closet-button {
     position: initial;
     height: 55%;
@@ -121,6 +179,20 @@
     &:hover {
       box-shadow: 0 0 5px 2px #3d4986;
     }
+  }
+
+  .implement-page-add-button {
+    height: 55%;
+    padding: 0 1rem;
+    margin-top: auto;
+  }
+
+  .implement-page-add-button {
+    position: initial;
+  }
+
+  .implement-page-add-button:hover {
+    box-shadow: 0 0 5px 2px #4a5565;
   }
 
   .container-grid-implements {

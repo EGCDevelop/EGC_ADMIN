@@ -13,20 +13,37 @@ import { useInstructorsStore } from "../../hooks/useInstructorsStore";
 import { CustomAlert } from "../components/CustomAlert";
 import Utils from "../../utils/Utils";
 import "./styles/profile-page.css";
+import { useAuthStore } from "../../hooks/useAuthStore";
 
 export const ProfilePage = () => {
-  const { isLoadingGeneralSlice, instructorPositionsList, errorMessage, GetInstructorPositions } = useGeneralStore();
-  const { isLoadingInstructorsSlice, assignedSquads, isInstructorDataUpdate, errorMessageInstructors, isPasswordInstructorUpdate, GetAssignedSquadsInstructors, UpdateInstructorProfile } = useInstructorsStore();
-  const { formData, setFormData, onChange, onSelectChange } = useForm<ProfileINT>({
-    id: 0,
-    nombre: "",
-    apellido: "",
-    telefono: "",
-    correo: "",
-    puesto: 0,
-    usuario: "",
-    area: ""
-  });
+  const { hasPermission } = useAuthStore();
+  const canEdit = hasPermission("profile.edit");
+  const {
+    isLoadingGeneralSlice,
+    instructorPositionsList,
+    errorMessage,
+    GetInstructorPositions,
+  } = useGeneralStore();
+  const {
+    isLoadingInstructorsSlice,
+    assignedSquads,
+    isInstructorDataUpdate,
+    errorMessageInstructors,
+    isPasswordInstructorUpdate,
+    GetAssignedSquadsInstructors,
+    UpdateInstructorProfile,
+  } = useInstructorsStore();
+  const { formData, setFormData, onChange, onSelectChange } =
+    useForm<ProfileINT>({
+      id: 0,
+      nombre: "",
+      apellido: "",
+      telefono: "",
+      correo: "",
+      puesto: 0,
+      usuario: "",
+      area: "",
+    });
   const location = useLocation();
   const [changePasswordModal, setChangePasswordModal] =
     useState<boolean>(false);
@@ -36,7 +53,6 @@ export const ProfilePage = () => {
     message: string;
     status: "success" | "error";
   } | null>(null);
-
 
   useEffect(() => {
     GetInstructorPositions();
@@ -61,10 +77,10 @@ export const ProfilePage = () => {
         correo: data.correo,
         puesto: data.idPuesto,
         usuario: data.username,
-        area: data.area
+        area: data.area,
       });
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
     if (location.state?.reload) {
@@ -77,7 +93,7 @@ export const ProfilePage = () => {
       setAlert({
         title: "Error",
         message: errorMessageInstructors,
-        status: "error"
+        status: "error",
       });
     }
   }, [errorMessageInstructors]);
@@ -87,7 +103,7 @@ export const ProfilePage = () => {
       setAlert({
         title: "Error",
         message: errorMessage,
-        status: "error"
+        status: "error",
       });
     }
   }, [errorMessage]);
@@ -97,7 +113,7 @@ export const ProfilePage = () => {
       setAlert({
         title: "Éxito",
         message: "Perfil actualizado exitosamente",
-        status: "success"
+        status: "success",
       });
     }
   }, [isPasswordInstructorUpdate]);
@@ -134,21 +150,19 @@ export const ProfilePage = () => {
     }
 
     UpdateInstructorProfile(formData);
-  }
+  };
 
   return (
     <>
-      {
-        alert && <CustomAlert
+      {alert && (
+        <CustomAlert
           title={alert.title}
           message={alert.message}
           status={alert.status}
           onClose={() => setAlert(null)}
         />
-      }
-      {
-        (isLoadingGeneralSlice || isLoadingInstructorsSlice) && <CustomLoader />
-      }
+      )}
+      {(isLoadingGeneralSlice || isLoadingInstructorsSlice) && <CustomLoader />}
       {changePasswordModal && (
         <ChangePasswordModal onClose={() => setChangePasswordModal(false)} />
       )}
@@ -156,15 +170,25 @@ export const ProfilePage = () => {
         <div className="profile-page-header">
           <FaUser className="icon" />
           <div className="profile-page-header-content">
-            <strong>{formData.nombre.concat(" ").concat(formData.apellido)}</strong>
-            <span>{instructorPositionsList.find(
-              (pos) => pos.id === formData.puesto
-            )?.value} • {formData.area}</span>
+            <strong>
+              {formData.nombre.concat(" ").concat(formData.apellido)}
+            </strong>
+            <span>
+              {
+                instructorPositionsList.find(
+                  (pos) => pos.id === formData.puesto,
+                )?.value
+              }{" "}
+              • {formData.area}
+            </span>
             {/* <p>Administrador del Sistema</p> */}
           </div>
         </div>
 
-        <form onSubmit={handleUpdateProfile} className="profile-page-body-content">
+        <form
+          onSubmit={handleUpdateProfile}
+          className="profile-page-body-content"
+        >
           <div className="profile-page-filter-container">
             <span className="profile-page-subtitle">
               <FaUserAlt /> Información Personal
@@ -246,8 +270,13 @@ export const ProfilePage = () => {
               </span>
               {assignedSquads.map((item) => {
                 return (
-                  <div key={item.id} className={`profile-page-card-squad-container`}>
-                    <div className={`icon ${formData.puesto === 3 ? "apoyo" : "instructor"}`}>
+                  <div
+                    key={item.id}
+                    className={`profile-page-card-squad-container`}
+                  >
+                    <div
+                      className={`icon ${formData.puesto === 3 ? "apoyo" : "instructor"}`}
+                    >
                       <FaTh />
                     </div>
 
@@ -255,43 +284,50 @@ export const ProfilePage = () => {
                       <span>{item.nombre}</span>
                       <p>{item.principal === 1 ? "Principal" : "Secundaria"}</p>
                     </div>
-                    <span className={`profile-page-squad-indicator ${formData.puesto === 3 ? "apoyo" : "instructor"}`}>
-                      {instructorPositionsList.find(
-                        (pos) => pos.id === formData.puesto
-                      )?.value}
+                    <span
+                      className={`profile-page-squad-indicator ${formData.puesto === 3 ? "apoyo" : "instructor"}`}
+                    >
+                      {
+                        instructorPositionsList.find(
+                          (pos) => pos.id === formData.puesto,
+                        )?.value
+                      }
                     </span>
                   </div>
-                )
+                );
               })}
             </div>
 
-            <div className="profile-page-wrap-info">
-              <span className="profile-page-subtitle">
-                <FaShield /> Seguridad
-              </span>
-              <div className="profile-page-card-squad-container">
-                <div className="profile-page-change-password-container">
-                  <div className="profile-page-change-password">
-                    <div className="icon">
-                      <FaTh />
+            {canEdit && (
+              <div className="profile-page-wrap-info">
+                <span className="profile-page-subtitle">
+                  <FaShield /> Seguridad
+                </span>
+                <div className="profile-page-card-squad-container">
+                  <div className="profile-page-change-password-container">
+                    <div className="profile-page-change-password">
+                      <div className="icon">
+                        <FaTh />
+                      </div>
+                      <span>Contraseña</span>
                     </div>
-                    <span>Contraseña</span>
+                    <button
+                      type="button"
+                      className="profile-page-button-change-password"
+                      onClick={() => setChangePasswordModal(true)}
+                    >
+                      <FaShield />
+                      Cambiar contraseña
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="profile-page-button-change-password"
-                    onClick={() => setChangePasswordModal(true)}
-                  >
-                    <FaShield />
-                    Cambiar contraseña
-                  </button>
                 </div>
               </div>
-            </div>
-
-            <button type="submit" className="profile-page-save-button">
-              <FaSave /> Guardar cambios
-            </button>
+            )}
+            {canEdit && (
+              <button type="submit" className="profile-page-save-button">
+                <FaSave /> Guardar cambios
+              </button>
+            )}
           </div>
         </form>
       </div>

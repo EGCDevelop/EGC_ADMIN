@@ -1,5 +1,4 @@
-import { FaPlus, FaSearch, FaUser } from "react-icons/fa";
-import { CustomInput } from "../components/CustomInput";
+import { FaPlus, FaUser } from "react-icons/fa";
 import { useForm } from "../../hooks/useForm";
 import { CustomSelect } from "../components/CustomSelect";
 import { FaEnvelopeOpenText, FaPhoneFlip, FaStar } from "react-icons/fa6";
@@ -17,6 +16,7 @@ import Instructor from "../../interfaces/Instructor";
 import { useAuthStore } from "../../hooks/useAuthStore";
 import CustomModal from "../components/CustomModal";
 import ErrorData from "../../interfaces/ErrorData.types";
+import CustomFilter from "../components/CustomFilter";
 
 interface DataFilter {
   name: string;
@@ -44,7 +44,7 @@ export const InstructorsPage = () => {
     GetInstructorPositions,
   } = useGeneralStore();
 
-  const { formData, onChange, onSelectChange } = useForm<DataFilter>({
+  const { formData, onSelectChange } = useForm<DataFilter>({
     name: "",
     state: 0,
     position: 0,
@@ -232,21 +232,21 @@ export const InstructorsPage = () => {
           </div>
         </>
       </CustomModal>
-      <div className="member-page-main-container">
-        <div className="member-page-header">
-          <div className="member-page-header-content">
+      <div className="instructors-page-main-container">
+        <div className="instructors-page-header">
+          <div className="instructors-page-header-content">
             <strong>Instructores</strong>
             <p>Administra a los instructores del sistema de manera eficiente</p>
           </div>
-          <div className="member-page-header-content">
-            <div className="member-page-general-acount">
+          <div className="instructors-page-header-content">
+            <div className="instructors-page-general-acount">
               <p>Personal</p>
               <span>{instructorDataList.length}</span>
             </div>
             {user!.rol === 1 && (
               <button
                 type="button"
-                className="member-page-add-button"
+                className="instructors-page-add-button"
                 onClick={() => onHandleOpenModal(null)}
               >
                 <FaPlus />
@@ -256,40 +256,24 @@ export const InstructorsPage = () => {
           </div>
         </div>
 
-        <div className="member-page-filter-container">
-          <div className="content-search-member-page">
-            <CustomInput
-              type="search"
-              name="name"
-              placeholder="Buscar por nombre"
-              value={formData.name}
-              onChange={onChange}
-              icon={<FaSearch />}
-            />
-          </div>
-        </div>
-
-        <div className="member-page-filter-container">
-          <strong>Filtros</strong>
-          <div className="member-page-combobox-filter">
-            <CustomSelect
-              dataList={Utils.instructorStateDataList()}
-              name="state"
-              initValue
-              label="Estado"
-              value={formData.state}
-              onChange={onSelectChange}
-            />
-            <CustomSelect
-              dataList={instructorPositionsList}
-              name="position"
-              initValue
-              label="Puesto"
-              value={formData.position}
-              onChange={onSelectChange}
-            />
-          </div>
-        </div>
+        <CustomFilter>
+          <CustomSelect
+            dataList={Utils.instructorStateDataList()}
+            name="state"
+            initValue
+            label="Estado"
+            value={formData.state}
+            onChange={onSelectChange}
+          />
+          <CustomSelect
+            dataList={instructorPositionsList}
+            name="position"
+            initValue
+            label="Puesto"
+            value={formData.position}
+            onChange={onSelectChange}
+          />
+        </CustomFilter>
 
         <div className="container-grid-instructor-page">
           {/* card */}

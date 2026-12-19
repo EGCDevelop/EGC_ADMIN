@@ -1,6 +1,8 @@
 import { Outlet } from "react-router-dom";
 import { Navbar } from "./Navbar";
 import "./styles/menu.css";
+import { Suspense } from "react";
+import { CustomLoader } from "../components/CustomLoader";
 
 export const Menu = () => {
   return (
@@ -8,7 +10,9 @@ export const Menu = () => {
       <div className="layout">
         <Navbar />
         <main className="content">
-          <Outlet />
+          <Suspense fallback={<CustomLoader />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </>

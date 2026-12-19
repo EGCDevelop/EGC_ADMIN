@@ -323,6 +323,8 @@ export const useInstructorsStore = () => {
       dispatch(onSetErrorMessageInstructors((error as Error).message));
     }
   };
+
+  
   return {
     assignedSquads,
     isLoadingInstructorsSlice,

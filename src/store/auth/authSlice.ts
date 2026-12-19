@@ -1,11 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import Auth from "../../interfaces/Auth";
+import PermissionsDTO from "../../interfaces/DTOs/PermissionsDTO.types";
 
 interface AuthState {
   isLoadingAuth: boolean;
   status: "checking" | "authenticated" | "not-authenticated";
   user?: Auth;
   errorAuthMessage?: string;
+  viewsPermissions: PermissionsDTO[];
 }
 
 const initialState: AuthState = {
@@ -22,15 +24,22 @@ const initialState: AuthState = {
     username: "",
     area: "",
     rol: 0,
-    squadIdList: []
+    squadIdList: [],
   },
   errorAuthMessage: undefined,
+  viewsPermissions: [],
 };
 
 export const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
+    onChecking: (state) => {
+      state.status = "checking";
+      state.isLoadingAuth = true;
+      state.errorAuthMessage = undefined;
+    },
+
     onLoadingAuth: (state) => {
       state.isLoadingAuth = true;
       state.user = undefined;
@@ -50,6 +59,7 @@ export const authSlice = createSlice({
       state.status = "not-authenticated";
       state.user = undefined;
       state.errorAuthMessage = undefined;
+      state.viewsPermissions = [];
     },
 
     onSetErrorAuthMessage: (state, action: PayloadAction<string>) => {
@@ -57,10 +67,24 @@ export const authSlice = createSlice({
       state.errorAuthMessage = action.payload;
       state.status = "not-authenticated";
     },
+
+    onSetviewsPermissionsInstructors: (
+      state,
+      action: PayloadAction<PermissionsDTO[]>,
+    ) => {
+      state.isLoadingAuth = false;
+      state.viewsPermissions = action.payload;
+    },
   },
 });
 
-export const { onLoadingAuth, onLogin, onLogout, onSetErrorAuthMessage } =
-  authSlice.actions;
+export const {
+  onLoadingAuth,
+  onLogin,
+  onLogout,
+  onSetErrorAuthMessage,
+  onSetviewsPermissionsInstructors,
+  onChecking,
+} = authSlice.actions;
 
 export default authSlice.reducer;

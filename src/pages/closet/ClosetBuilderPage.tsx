@@ -12,11 +12,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useClosetStore } from "../../hooks/useClosetStore";
 import Closet from "../../interfaces/uniform/Closet.types";
 import { getSquadId } from "../../utils/getSquadId";
+import { useAuthStore } from "../../hooks/useAuthStore";
 
 const CLOSET_NAME = ["Gastadores", "Batonistas", "Banda"];
 const ClosetIcon = BiShield;
 
 export const ClosetBuilderPage = () => {
+  const { hasPermission } = useAuthStore();
+
+  const canUpdate: boolean = hasPermission("closetBuilder.update");
+
   const navigate = useNavigate();
   const { closetId } = useParams<{ closetId: string }>();
 
@@ -344,14 +349,16 @@ export const ClosetBuilderPage = () => {
           >
             Cancelar
           </button>
-          <button
-            type="button"
-            className={`${styles.button} ${styles.buttonPrimary}`}
-            onClick={saveCloset}
-            disabled={!dirty}
-          >
-            Guardar cambios
-          </button>
+          {canUpdate && (
+            <button
+              type="button"
+              className={`${styles.button} ${styles.buttonPrimary}`}
+              onClick={saveCloset}
+              disabled={!dirty}
+            >
+              Guardar cambios
+            </button>
+          )}
         </div>
       </main>
     </>

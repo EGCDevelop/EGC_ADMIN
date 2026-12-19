@@ -50,7 +50,12 @@ const BILLS: {
 export const PaymentControlPage = () => {
   const navigation = useNavigate();
   const { orderId } = useParams<{ orderId: string }>();
-  const { user } = useAuthStore();
+  const { user, hasPermission } = useAuthStore();
+
+  const downloadPaymentReceip = hasPermission(
+    "payments.download.payment.receip",
+  );
+
   const {
     isLoadingPaymentSlice,
     pageSummary,
@@ -425,17 +430,20 @@ export const PaymentControlPage = () => {
             </p>
           </div>
           <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={`${styles.button} ${styles.buttonOutline}`}
-              onClick={generateAccountStatement}
-              disabled={isGeneratingStatement}
-            >
-              <FaDownload className={styles.iconLeft} />
-              {isGeneratingStatement
-                ? "Generando estado de cuenta..."
-                : "Descargar estado de cuenta"}
-            </button>
+            {downloadPaymentReceip && (
+              <button
+                type="button"
+                className={`${styles.button} ${styles.buttonOutline}`}
+                onClick={generateAccountStatement}
+                disabled={isGeneratingStatement}
+              >
+                <FaDownload className={styles.iconLeft} />
+                {isGeneratingStatement
+                  ? "Generando estado de cuenta..."
+                  : "Descargar estado de cuenta"}
+              </button>
+            )}
+
             <button
               type="button"
               className={`${styles.button} ${styles.buttonOutline}`}

@@ -3,7 +3,6 @@ import { CustomInput } from "../components/CustomInput";
 import { FaEdit, FaSearch } from "react-icons/fa";
 import { useForm } from "../../hooks/useForm";
 import { useDebounce } from "../../hooks/useDebounce";
-import "./styles/implements-page.css";
 import CustomModal from "../components/CustomModal";
 import { useEffect, useState } from "react";
 import { ImplementsModel } from "./components/ImplementsModel";
@@ -16,6 +15,8 @@ import CustomFilter from "../components/CustomFilter";
 import { CustomAlert } from "../components/CustomAlert";
 import ErrorData from "../../interfaces/ErrorData.types";
 import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../hooks/useAuthStore";
+import "./styles/implements-page.css";
 
 interface DataSearch {
   search: string;
@@ -24,6 +25,12 @@ interface DataSearch {
 
 export const ImplementsPage = () => {
   const navigate = useNavigate();
+  const { hasPermission } = useAuthStore();
+
+  const canCreate: boolean = hasPermission("implements.create");
+  const canEdit: boolean = hasPermission("implements.edit");
+  const viewClosetOption: boolean = hasPermission("closetOptions.view");
+
   const {
     isLoadingUniformSlice,
     uniformsList,
@@ -133,32 +140,37 @@ export const ImplementsPage = () => {
         isOpen={openDeactivateModal}
         onClose={() => setOpenDeactivateModal(false)}
       >
-        <div className="container-deactivate-buttons">
+        <div className="implement-deactivate-buttons">
           <button onClick={() => UpdateUniform(dataUpdate!)}>Aceptar</button>
           <button onClick={() => setOpenDeactivateModal(false)}>Salir</button>
         </div>
       </CustomModal>
-      <div className="member-page-main-container">
-        <div className="member-page-header">
-          <div className="member-page-header-content">
+      <div className="implement-page-main-container">
+        <div className="implement-page-header">
+          <div className="implement-page-header-content">
             <strong>Implementos</strong>
             <p>Gestiona los implementos disponibles para los uniformes.</p>
           </div>
-          <div className="member-page-header-content">
-            <button
-              className="create-closet-button"
-              onClick={() => navigate(`/closetOptions`)}
-            >
-              <FaBagShopping /> Clóset
-            </button>
-            <button
-              type="button"
-              className="member-page-add-button"
-              onClick={() => onOpenModal(null)}
-            >
-              <FaPlus />
-              Agregar
-            </button>
+          <div className="implement-page-header-content">
+            {viewClosetOption && (
+              <button
+                className="create-closet-button"
+                onClick={() => navigate(`/closetOptions`)}
+              >
+                <FaBagShopping /> Clóset
+              </button>
+            )}
+
+            {canCreate && (
+              <button
+                type="button"
+                className="implement-page-add-button"
+                onClick={() => onOpenModal(null)}
+              >
+                <FaPlus />
+                Agregar
+              </button>
+            )}
           </div>
         </div>
 
@@ -194,14 +206,16 @@ export const ImplementsPage = () => {
                 <div className="body-card-implement">
                   <strong>{Utils.formatCurrency(data.price)}</strong>
                 </div>
-                <div className="footer-card-implement">
-                  <button onClick={() => onDeactivate(data)}>
-                    {data.state === 1 ? "Desactivar" : "Activar"}
-                  </button>
-                  <button onClick={() => onOpenModal(data)}>
-                    <FaEdit /> Editar
-                  </button>
-                </div>
+                {canEdit && (
+                  <div className="footer-card-implement">
+                    <button onClick={() => onDeactivate(data)}>
+                      {data.state === 1 ? "Desactivar" : "Activar"}
+                    </button>
+                    <button onClick={() => onOpenModal(data)}>
+                      <FaEdit /> Editar
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}

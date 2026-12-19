@@ -4,6 +4,7 @@ import UniformOrder from "../../../interfaces/uniform/UniformOrder.types";
 import DateUtils from "../../../utils/dateUtils";
 import PaymentUtils from "../../../utils/paymentUtils";
 import styles from "../styles/payment-control-page.module.css";
+import { useAuthStore } from "../../../hooks/useAuthStore";
 
 interface Props {
   details: OrderDetailSummary[];
@@ -22,6 +23,12 @@ export const MemberPaymentGrid = ({
   openConfirmDeliveryModal,
   setShowPaymentForm,
 }: Props) => {
+  const { hasPermission } = useAuthStore();
+
+  const registerPayment = hasPermission("payments.create");
+  const delivery = hasPermission("payments.delivery");
+  const revertDelivery = hasPermission("payments.revert.delivery");
+
   return (
     <div className={`${styles.mainGrid}`}>
       <div className={`${styles.card} ${styles.orderCard}`}>
@@ -58,19 +65,29 @@ export const MemberPaymentGrid = ({
                       )}
                     </td>
                     <td>
-                      {order.amountPending === 0 && (
-                        <button
-                          type="button"
-                          className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
-                          onClick={
-                            item.estadoEntrega !== 1
-                              ? () => openShowRevertDeliveryModal(item)
-                              : () => openConfirmDeliveryModal(item)
-                          }
-                        >
-                          {item.estadoEntrega !== 1 ? "Revertir" : "Entregado"}
-                        </button>
-                      )}
+                      {delivery &&
+                        order.amountPending === 0 &&
+                        item.estadoEntrega === 1 && (
+                          <button
+                            type="button"
+                            className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
+                            onClick={() => openConfirmDeliveryModal(item)}
+                          >
+                            Entregado
+                          </button>
+                        )}
+
+                      {revertDelivery &&
+                        order.amountPending === 0 &&
+                        item.estadoEntrega !== 1 && (
+                          <button
+                            type="button"
+                            className={`${styles.button} ${styles.buttonSm} ${styles.buttonOutline}`}
+                            onClick={() => openShowRevertDeliveryModal(item)}
+                          >
+                            Revertir
+                          </button>
+                        )}
                     </td>
                   </tr>
                 ))}
@@ -111,7 +128,7 @@ export const MemberPaymentGrid = ({
             </p>
           </div>
 
-          {order.amountPending !== 0 && (
+          {registerPayment && order.amountPending !== 0 && (
             <button
               type="button"
               className={`${styles.button} ${styles.buttonPrimary} ${styles.buttonFull}`}

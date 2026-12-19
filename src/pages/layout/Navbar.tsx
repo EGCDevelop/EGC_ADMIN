@@ -4,15 +4,21 @@ import { FaRightToBracket } from "react-icons/fa6";
 import { NavLink } from "react-router-dom";
 import { routes } from "../../router/routes";
 import { useAuthStore } from "../../hooks/useAuthStore";
-import logo from '../../assets/egc.jpeg';
+import logo from "../../assets/egc.jpeg";
 import Utils from "../../utils/Utils";
+import { usePermissions } from "../../interfaces/usePermissions";
 
 export const Navbar = () => {
   const { user, startLogout } = useAuthStore();
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const { hasPermission } = usePermissions();
 
-  const filteredRoutes = routes.filter(route =>
-    route.roles.includes(user!.rol)
+  // const filteredRoutes = routes.filter(route =>
+  //   route.roles.includes(user!.rol)
+  // );
+
+  const filteredRoutes = routes.filter((route) =>
+    hasPermission(route.permission),
   );
 
   return (
@@ -48,7 +54,9 @@ export const Navbar = () => {
           <div className="menu-continer-instructor">
             <FaUser className="icon" />
             <div className="menu-instructor-info">
-              <span>{user?.nombre.split(" ")[0]} {user?.apellido.split(" ")[0]}</span>
+              <span>
+                {user?.nombre.split(" ")[0]} {user?.apellido.split(" ")[0]}
+              </span>
               <p>{Utils.getInstructorRolName(user!.rol)}</p>
             </div>
           </div>

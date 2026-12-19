@@ -102,3 +102,5 @@ export const ClosetOptionsPage = () => {
     </>
   );
 };
+
+export default ClosetOptionsPage;

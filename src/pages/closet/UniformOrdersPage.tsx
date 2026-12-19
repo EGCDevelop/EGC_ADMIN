@@ -28,7 +28,9 @@ interface DataSearch {
 }
 
 export const UniformOrdersPage = () => {
-  const { user } = useAuthStore();
+  const { user, hasPermission } = useAuthStore();
+  const canCreate: boolean = hasPermission("uniformOrders.create");
+
   const navigate = useNavigate();
   const { userId } = useParams<{ userId: string }>();
 
@@ -243,14 +245,16 @@ export const UniformOrdersPage = () => {
               </strong>
             </div>
           </div>
-          <button
-            type="button"
-            className={`${styles.button} ${styles.buttonPrimary}`}
-            onClick={openNewOrder}
-          >
-            <FaPlus className={styles.iconLeft} />
-            Nuevo pedido
-          </button>
+          {canCreate && (
+            <button
+              type="button"
+              className={`${styles.button} ${styles.buttonPrimary}`}
+              onClick={openNewOrder}
+            >
+              <FaPlus className={styles.iconLeft} />
+              Nuevo pedido
+            </button>
+          )}
         </header>
 
         <section className={styles.filters}>

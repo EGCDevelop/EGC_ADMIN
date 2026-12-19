@@ -17,7 +17,8 @@ interface Route {
   component: LazyExoticComponent<JSXComponent> | JSXComponent;
   name: string;
   icon: React.JSX.Element;
-  roles: number[];
+  //roles: number[];
+  permission: string;
 }
 
 const memberPage = lazy(() => import("../pages/members/MemberPage"));
@@ -27,12 +28,72 @@ const instructorsPage = lazy(
   () => import("../pages/instructors/InstructorsPage"),
 );
 const implementsPage = lazy(() => import("../pages/implements/ImplementsPage"));
+
 const uniformInspectionPage = lazy(
   () => import("../pages/inspection/UniformInspectionPage"),
 );
 const cashRegisterClosing = lazy(
   () => import("../pages/cashRegisterClosing/CashRegisterClosing"),
 );
+
+// export const routes: Route[] = [
+//   {
+//     to: "/dashboard",
+//     path: "dashboard",
+//     component: dashboardPage,
+//     name: "Dashboard",
+//     icon: <FaChartSimple className="icon" />,
+//     roles: [1],
+//   },
+//   {
+//     to: "/usuarios",
+//     path: "usuarios",
+//     component: memberPage,
+//     name: "Usuarios",
+//     icon: <FaUserGroup className="icon" />,
+//     roles: [1, 2, 3],
+//   },
+//   {
+//     to: "/inspection",
+//     path: "inspection",
+//     component: uniformInspectionPage,
+//     name: "Pedidos",
+//     icon: <FaBox className="icon" />,
+//     roles: [1, 2, 3],
+//   },
+//   {
+//     to: "/instructors",
+//     path: "instructors",
+//     component: instructorsPage,
+//     name: "Instructores",
+//     icon: <FaBiohazard className="icon" />,
+//     roles: [1, 2, 3],
+//   },
+//   {
+//     to: "/implements",
+//     path: "implements",
+//     component: implementsPage,
+//     name: "Implementos",
+//     icon: <FaHammer className="icon" />,
+//     roles: [1, 2],
+//   },
+//   {
+//     to: "/cashRegisterClosing",
+//     path: "cashRegisterClosing",
+//     component: cashRegisterClosing,
+//     name: "Cierre Caja",
+//     icon: <FaCashRegister className="icon" />,
+//     roles: [1],
+//   },
+//   {
+//     to: "/profile",
+//     path: "profile",
+//     component: profilePage,
+//     name: "Mi Perfil",
+//     icon: <FaTools className="icon" />,
+//     roles: [1, 2, 3],
+//   },
+// ];
 
 export const routes: Route[] = [
   {
@@ -41,7 +102,7 @@ export const routes: Route[] = [
     component: dashboardPage,
     name: "Dashboard",
     icon: <FaChartSimple className="icon" />,
-    roles: [1],
+    permission: "dashboard.view",
   },
   {
     to: "/usuarios",
@@ -49,7 +110,7 @@ export const routes: Route[] = [
     component: memberPage,
     name: "Usuarios",
     icon: <FaUserGroup className="icon" />,
-    roles: [1, 2, 3],
+    permission: "users.view",
   },
   {
     to: "/inspection",
@@ -57,7 +118,7 @@ export const routes: Route[] = [
     component: uniformInspectionPage,
     name: "Pedidos",
     icon: <FaBox className="icon" />,
-    roles: [1, 2, 3],
+    permission: "inspection.view",
   },
   {
     to: "/instructors",
@@ -65,7 +126,7 @@ export const routes: Route[] = [
     component: instructorsPage,
     name: "Instructores",
     icon: <FaBiohazard className="icon" />,
-    roles: [1, 2, 3],
+    permission: "instructors.view",
   },
   {
     to: "/implements",
@@ -73,15 +134,16 @@ export const routes: Route[] = [
     component: implementsPage,
     name: "Implementos",
     icon: <FaHammer className="icon" />,
-    roles: [1, 2],
+    permission: "implements.view",
   },
+  
   {
     to: "/cashRegisterClosing",
     path: "cashRegisterClosing",
     component: cashRegisterClosing,
     name: "Cierre Caja",
     icon: <FaCashRegister className="icon" />,
-    roles: [1],
+    permission: "cashRegisterClosing.view",
   },
   {
     to: "/profile",
@@ -89,14 +151,6 @@ export const routes: Route[] = [
     component: profilePage,
     name: "Mi Perfil",
     icon: <FaTools className="icon" />,
-    roles: [1, 2, 3],
+    permission: "profile.view",
   },
-  // {
-  //   to: "/connections",
-  //   path: "connections",
-  //   component: connectionsPage,
-  //   name: "Conexiones",
-  //   icon: <FaTools className="icon" />,
-  //   roles: [1]
-  // },
 ];
